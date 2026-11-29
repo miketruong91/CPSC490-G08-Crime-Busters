@@ -55,6 +55,29 @@ class CrimeFrequencyTests(unittest.TestCase):
         result = analyze_frequency([{"crime_type": " Theft "}, {"crime_type": "Theft"}])
         self.assertEqual(result["by_crime_type"], {"Theft": 2})
 
+    def test_standardized_partial_dates_and_hours(self):
+        records = [
+            {"incident_date": "2026-11-01", "incident_time": None},
+            {"incident_date": None, "incident_time": "09:45:00"},
+            {"incident_date": "invalid", "incident_time": "14:30:00"},
+            {"incident_date": None, "incident_time": "invalid"},
+        ]
+        result = analyze_frequency(records)
+        self.assertEqual(result["total_incidents"], 4)
+        self.assertEqual(result["by_date"], {"2026-11-01": 1})
+        self.assertEqual(result["by_hour"], {"09:00": 1, "14:00": 1})
+
+    def test_standardized_fields_preserve_missing_values_and_source_hour(self):
+        record = {
+            "incident_date": None, "incident_time": "23:15:00-08:00",
+            "datetime": "2026-11-02T07:15:00Z", "date": "2026-11-02",
+        }
+        original = record.copy()
+        result = analyze_frequency([record])
+        self.assertEqual(result["by_date"], {})
+        self.assertEqual(result["by_hour"], {"23:00": 1})
+        self.assertEqual(record, original)
+
 
 if __name__ == "__main__":
     unittest.main()
