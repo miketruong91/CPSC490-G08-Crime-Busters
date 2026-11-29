@@ -7,6 +7,7 @@
 <style>
 body{margin:0;font-family:Arial,sans-serif;background:#f4f6f8;color:#172b40}header{padding:20px 24px}h1{margin:0 0 8px}p{line-height:1.5}.filters,.legend{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px}select{padding:8px 12px;border:1px solid #b8c6d4;border-radius:5px;background:white;font-size:14px}.legend span{display:inline-flex;align-items:center;gap:7px}.dot{width:12px;height:12px;border-radius:50%;display:inline-block}#map{height:65vh;min-height:380px;margin:0 24px 24px;border:1px solid #b8c6d4}.records{max-height:280px;overflow-y:auto}.record{padding:10px 0;border-bottom:1px solid #ccc}#coverage{font-size:14px;color:#46596a}
 #area-analysis{margin:20px 24px}#area-form{display:flex;align-items:center;flex-wrap:wrap;gap:8px}#area-radius{width:6em}#area-table{border-collapse:collapse}#area-table caption{text-align:left;font-weight:600}#area-table th,#area-table td{padding:.3em 1em .3em 0;text-align:left}
+#area-table meter { display: block; width: clamp(5rem, 20vw, 14rem); height: 1.2rem; }
 </style>
 </head>
 <body>
@@ -36,7 +37,7 @@ Markers show approximate locations. Calls for service are not confirmed crime co
 </form>
 <p id="area-message" role="status">Pan to a location, enter a radius and analyze the area.</p>
 <table id="area-table" hidden><caption>Selected records by reported type</caption>
-<thead><tr><th scope="col">Reported type</th><th scope="col">Records</th></tr></thead>
+<thead><tr><th scope="col">Reported type</th><th scope="col">Records</th><th scope="col">Share of selected records</th></tr></thead>
 <tbody></tbody></table>
 </section>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -101,6 +102,13 @@ function showSummary(result){
   const label=document.createElement('th');
   label.scope='row';label.textContent=type;row.appendChild(label);
   row.insertCell().textContent=String(count);
+  const bar=document.createElement('meter');
+  bar.max=result.total_incidents;
+  bar.value=count;
+  bar.setAttribute('aria-label',type+' share of selected records');
+  bar.title=count+' of '+result.total_incidents+' selected records';
+  bar.textContent=bar.title;
+  row.insertCell().appendChild(bar);
  }
  areaTable.hidden=counts.length===0;
  areaMessage.textContent=result.total_incidents===0
