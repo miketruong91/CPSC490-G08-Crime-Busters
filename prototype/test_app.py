@@ -186,3 +186,86 @@ def test_frequency_for_selected_sqlite_incidents(client):
         "by_date": {"2026-11-01": 1},
         "by_hour": {"09:00": 1},
     }
+
+@pytest.fixture
+def chart_states(client, tmp_path):
+    import json
+    from html.parser import HTMLParser
+    import os
+    import shutil
+    import subprocess
+
+    chrome = (shutil.which("google-chrome") or shutil.which("chromium")
+              or shutil.which("chromium-browser"))
+    mac_chrome = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+    if not chrome and mac_chrome.is_file():
+        chrome = str(mac_chrome)
+    if not chrome:
+        if os.environ.get("GITHUB_ACTIONS"):
+            pytest.fail("Chart regression requires Chrome on the CI runner")
+        pytest.skip("Chrome or Chromium is required for the browser regression")
+
+    # A second record at the center shares a marker and has no category.
+    with sqlite3.connect(app.config["DATABASE"]) as connection:
+        connection.execute("""INSERT INTO incidents
+            (source, source_record_id, record_kind, latitude, longitude, location_precision)
+            VALUES ('test_source', '004', 'call_for_service', 33.64, -117.91, 'block')""")
+
+    endpoint = "/api/map-incidents"
+    responses = {endpoint: client.get(endpoint).get_json()}
+    for radius, category in [(0, None), (2, None), (2, "theft"), (0, "theft")]:
+        url = f"{endpoint}?lat=33.64&lon=-117.91&radius_miles={radius}"
+        if category:
+            url += f"&crime_type={category}"
+        response = client.get(url)
+        assert response.status_code == 200
+        responses[url] = response.get_json()
+
+    page = client.get("/").get_data(as_text=True)
+    fixture = Path(__file__).parent / "tests" / "chart_browser.js"
+    script = fixture.read_text(encoding="utf-8")
+    # Only tile rendering and HTTP transport are replaced. Chrome executes
+    # the Flask page's own form, event handlers and chart on real DOM nodes.
+    page = page.replace('<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">', "")
+    page = page.replace('<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>',
+                        f"<script>const responses = {json.dumps(responses)};</script><script>{script}</script>")
+    path = tmp_path / "chart.html"
+    path.write_text(page, encoding="utf-8")
+    run = subprocess.run(
+        [chrome, "--headless", "--no-sandbox", "--disable-gpu",
+         "--disable-dev-shm-usage", f"--user-data-dir={tmp_path / 'profile'}",
+         "--dump-dom", "--virtual-time-budget=3000", path.as_uri()],
+        capture_output=True, text=True, timeout=45, check=True,
+    )
+    class ResultParser(HTMLParser):
+        states = None
+
+        def handle_starttag(self, tag, attrs):
+            if tag == "body":
+                encoded = dict(attrs).get("data-chart-results")
+                if encoded:
+                    self.states = json.loads(encoded)
+
+    result = ResultParser()
+    result.feed(run.stdout)
+    assert result.states is not None, run.stdout[-1800:]
+    return result.states
+
+
+def test_type_chart_renders_counts_and_full_scale(chart_states):
+    assert chart_states["at_center"] == [
+        ["burglary", 1, 1, 2], ["Unclassified", 1, 1, 2]
+    ]
+
+
+def test_chart_includes_only_records_within_selected_radius(chart_states):
+    assert chart_states["wider"] == [
+        ["burglary", 1, 1, 3], ["theft", 1, 1, 3], ["Unclassified", 1, 1, 3]
+    ]
+    assert chart_states["empty"] == {"hidden": True, "bars": 0}
+
+
+def test_chart_updates_when_filter_changes_or_area_is_cleared(chart_states):
+    assert chart_states["filtered"] == [["theft", 1, 1, 1]]
+    assert chart_states["restored"] == [["theft", 1, 1, 1]]
+    assert chart_states["cleared"] is True
