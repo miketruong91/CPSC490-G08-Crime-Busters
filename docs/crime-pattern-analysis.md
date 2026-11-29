@@ -2,8 +2,7 @@
 
 **Goal:** #14 (Identify possible crime patterns)  
 **Objective:** #15 (Analyze crime incidents within the selected area)  
-**Task addressed:** #17 (Identify crime incidents within the selected area)  
-**Related future task:** #18 (Analyze crime frequency by crime type, date, and time)
+**Tasks addressed:** #17 (Identify crime incidents within the selected area) and #18 (Analyze their frequency by type, date and hour).
 
 ## Purpose and scope
 
@@ -79,22 +78,20 @@ the actual dataset, API, database, or interactive map.
 
 ## Task #18 — crime frequency by type, date, and time
 
-The `prototype/crime_frequency.py` module implements `analyze_frequency(incidents)` for the incident records already selected by Task #17. This function does not perform its own geographic filtering; callers should first use `filter_incidents` with the desired search center and radius. The analysis returns a total selected-record count and three frequency tables: `by_crime_type`, `by_date`, and `by_hour`.
+Pass the records selected by `filter_incidents` to `analyze_frequency`. The result contains `total_incidents`, `by_crime_type`, `by_date` and `by_hour`. Each selected source record contributes once to the total. Nonempty types are trimmed before counting.
 
-Crime types are counted from nonempty `crime_type` strings, with surrounding whitespace removed. Dates use `YYYY-MM-DD` and hours are grouped into 24-hour buckets labeled `HH:00`. The prototype accepts an ISO-8601 `datetime` or `timestamp`, or separate ISO `date` and `time` fields. Missing or invalid values are omitted from the affected group count but the record remains in `total_incidents`. This means category/date/hour totals can be lower than the overall total; users should not interpret missing fields as zero crime.
-
-The code groups by **hour of day**, not by a combined date-and-hour interval, and does not yet produce visualizations. ISO timestamps containing offsets are read as written without conversion to a common timezone; the team must define the desired reporting timezone when it chooses the real public dataset. The selected dataset's field names and quality have not been verified.
+The Flask incidents APIs return the SQLite fields `incident_date` and `incident_time`. When either key is present, the module uses this pair exclusively. Each valid component contributes independently: a missing time leaves the date count intact, and a known hour can contribute even when the calendar date is missing. Values are read without modifying the record or converting its timezone. Hours are grouped across dates using the clock hour supplied by the source. For records without either standardized key, the existing combined `datetime`/`timestamp` and separate `date`/`time` formats retain their previous behavior.
 
 ### Example and verification
 
 For three selected example records with types Theft, Assault, Theft, on two dates and at 09:15, 21:30, and 09:05, the output includes `total_incidents: 3`, `by_crime_type: {Assault: 1, Theft: 2}`, `by_date: {2026-10-19: 2, 2026-10-20: 1}`, and `by_hour: {09:00: 2, 21:00: 1}`.
 
-Run both Task #17 and Task #18 unit tests from the repository root:
+Run the area, frequency and Flask integration checks from the repository root:
 
 ```bash
-python3 -m unittest discover -s prototype -p 'test_*.py' -v
+python3 -m pytest -q prototype/test_area_filter.py prototype/test_crime_frequency.py prototype/test_app.py
 ```
 
-`prototype/test_crime_frequency.py` tests category/date/hour counts, integration with selected-area filtering, empty input, missing fields, invalid date/time strings, and category whitespace normalization. These tests use synthetic records only. The team must confirm the output against a manually counted sample from the selected real dataset before claiming integration complete.
+The integration test inserts records into SQLite using the project schema, retrieves them through Flask, applies a radius, and compares all four outputs with the expected counts. As a separate check against the saved three-city map snapshot, SQL grouping and the frequency module agreed for all 353 mapped records. All 353 supplied a date and 107 supplied a usable hour. The remaining records still contribute to the selected total.
 
 **Issue:** [Task #18](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/18) under [Story #15](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/15). **Next dependency:** Task #19 can use these counts for summary statistics; Task #20 can display charts after the UI integration is designed.

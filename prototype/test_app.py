@@ -4,6 +4,8 @@ from pathlib import Path
 import pytest
 
 from app import app
+from area_filter import filter_incidents
+from crime_frequency import analyze_frequency
 
 
 @pytest.fixture
@@ -131,3 +133,18 @@ def test_incidents_route_handles_missing_database(
         "error": "Incident database unavailable"
     }
     assert not missing_database.exists()
+
+
+def test_frequency_for_selected_sqlite_incidents(client):
+    response = client.get("/api/incidents")
+    assert response.status_code == 200
+    records = response.get_json()["incidents"]
+    selected = filter_incidents(records, 33.64, -117.91, 0)
+
+    assert [row["source_record_id"] for row in selected] == ["001"]
+    assert analyze_frequency(selected) == {
+        "total_incidents": 1,
+        "by_crime_type": {"burglary": 1},
+        "by_date": {"2026-11-01": 1},
+        "by_hour": {"09:00": 1},
+    }
