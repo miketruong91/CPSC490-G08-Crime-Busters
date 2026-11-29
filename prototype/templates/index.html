@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 body{margin:0;font-family:Arial,sans-serif;background:#f4f6f8;color:#172b40}header{padding:20px 24px}h1{margin:0 0 8px}p{line-height:1.5}.filters,.legend{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px}select{padding:8px 12px;border:1px solid #b8c6d4;border-radius:5px;background:white;font-size:14px}.legend span{display:inline-flex;align-items:center;gap:7px}.dot{width:12px;height:12px;border-radius:50%;display:inline-block}#map{height:65vh;min-height:380px;margin:0 24px 24px;border:1px solid #b8c6d4}.records{max-height:280px;overflow-y:auto}.record{padding:10px 0;border-bottom:1px solid #ccc}#coverage{font-size:14px;color:#46596a}
+#area-analysis{margin:20px 24px}#area-form{display:flex;align-items:center;flex-wrap:wrap;gap:8px}#area-radius{width:6em}#area-table{border-collapse:collapse}#area-table caption{text-align:left;font-weight:600}#area-table th,#area-table td{padding:.3em 1em .3em 0;text-align:left}
 </style>
 </head>
 <body>
@@ -25,6 +26,19 @@ Markers show approximate locations. Calls for service are not confirmed crime co
 </div><p id="status" role="status">Loading records…</p><p id="coverage"></p>
 </header>
 <div id="map" aria-label="Interactive crime map of Costa Mesa, Fullerton and Anaheim"></div>
+<section id="area-analysis" hidden aria-labelledby="area-title">
+<h2 id="area-title">Selected area statistics</h2>
+<form id="area-form">
+<label for="area-radius">Radius (miles)</label>
+<input type="number" id="area-radius" value="1" min="0" step="any" required>
+<button type="submit">Analyze around map center</button>
+<button id="clear-area" type="button" hidden>Clear area</button>
+</form>
+<p id="area-message" role="status">Pan to a location, enter a radius and analyze the area.</p>
+<table id="area-table" hidden><caption>Selected records by reported type</caption>
+<thead><tr><th scope="col">Reported type</th><th scope="col">Records</th></tr></thead>
+<tbody></tbody></table>
+</section>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 if(location.protocol==='file:')document.getElementById('local-file-notice').hidden=false;
@@ -38,9 +52,8 @@ const status=document.getElementById('status');
 let data=null, visibleBounds=[];
 function addField(box,label,value){const el=document.createElement('div');el.textContent=`${label}: ${value ?? 'Unknown'}`;box.appendChild(el)}
 function fitMap(){if(visibleBounds.length)map.fitBounds(visibleBounds,{padding:[30,30],maxZoom:15})}
-function render(){
+function render(selected, autoFit=true){
  layer.clearLayers();visibleBounds=[];
- const selected=data.incidents.filter(r=>(cityFilter.value==='all'||r.city===cityFilter.value)&&(typeFilter.value==='all'||(r.crime_type||'unclassified')===typeFilter.value));
  const groups=new Map();
  for(const record of selected){
   if(!Number.isFinite(record.latitude)||!Number.isFinite(record.longitude))continue;
@@ -64,14 +77,95 @@ function render(){
  status.textContent=`${selected.length} records across ${groups.size} mapped locations. Click a marker for details.`;
  const cities=Object.entries(data.by_city).filter(([city])=>cityFilter.value==='all'||city===cityFilter.value);
  document.getElementById('coverage').textContent=cities.map(([city,c])=>`${city}: ${c.mapped} mapped / ${c.total} records; ${c.unmapped} awaiting coordinates`).join(' · ');
- fitMap();
+ if(autoFit)fitMap();
+}
+
+const areaForm=document.getElementById('area-form');
+const areaRadius=document.getElementById('area-radius');
+const areaMessage=document.getElementById('area-message');
+const areaTable=document.getElementById('area-table');
+const clearArea=document.getElementById('clear-area');
+let area=null;
+let areaCircle=null;
+let pendingRequest=null;
+
+function showSummary(result){
+ const body=areaTable.tBodies[0];
+ body.replaceChildren();
+ const counts=Object.entries(result.by_crime_type);
+ const classified=counts.reduce((sum,entry)=>sum+entry[1],0);
+ const missing=result.total_incidents-classified;
+ if(missing)counts.push(['Unclassified',missing]);
+ for(const [type,count] of counts){
+  const row=body.insertRow();
+  const label=document.createElement('th');
+  label.scope='row';label.textContent=type;row.appendChild(label);
+  row.insertCell().textContent=String(count);
+ }
+ areaTable.hidden=counts.length===0;
+ areaMessage.textContent=result.total_incidents===0
+  ? 'No mapped records match this area and the active filters.'
+  : `${result.total_incidents} matching ${result.total_incidents===1?'record':'records'} within ${area.radius} ${area.radius===1?'mile':'miles'} of the selected center.`;
+}
+
+async function updateSelection(){
+ if(pendingRequest)pendingRequest.abort();
+ areaTable.hidden=true;
+ if(!area){
+  const selected=data.incidents.filter(r=>
+   (cityFilter.value==='all'||r.city===cityFilter.value)&&
+   (typeFilter.value==='all'||(r.crime_type||'unclassified')===typeFilter.value));
+  render(selected);
+  return;
+ }
+ const controller=new AbortController();
+ pendingRequest=controller;
+ const params=new URLSearchParams({lat:area.center.lat,lon:area.center.lng,radius_miles:area.radius});
+ if(cityFilter.value!=='all')params.set('city',cityFilter.value);
+ if(typeFilter.value!=='all')params.set('crime_type',typeFilter.value);
+ layer.clearLayers();visibleBounds=[];
+ status.textContent='Loading selected records…';
+ areaMessage.textContent='Calculating area statistics…';
+ try{
+  const response=await fetch('/api/map-incidents?'+params,{signal:controller.signal});
+  if(!response.ok)throw new Error('Could not load area summary');
+  const result=await response.json();
+  if(controller.signal.aborted)return;
+  render(result.incidents,false);
+  showSummary(result);
+ }catch(error){
+  if(controller.signal.aborted)return;
+  status.textContent='Area results unavailable.';
+  areaMessage.textContent='Could not load the selected area. Analyze again to retry.';
+ }
+}
+
+function enableAreaAnalysis(){
+ document.getElementById('area-analysis').hidden=false;
+ areaForm.addEventListener('submit',event=>{
+  event.preventDefault();
+  area={center:map.getCenter().wrap(),radius:areaRadius.valueAsNumber};
+  if(areaCircle)areaCircle.remove();
+  areaCircle=L.circle(area.center,{radius:area.radius*1609.344,interactive:false,fillOpacity:.05}).addTo(map);
+  clearArea.hidden=false;
+  updateSelection();
+ });
+ clearArea.addEventListener('click',()=>{
+  area=null;
+  areaCircle.remove();areaCircle=null;
+  clearArea.hidden=true;
+  areaMessage.textContent='Pan to a location, enter a radius and analyze the area.';
+  updateSelection();
+ });
 }
 async function loadIncidents(){try{
  data=window.CRIME_BUSTERS_DATA;
  if(!data){const response=await fetch('/api/map-incidents');if(!response.ok)throw Error('Could not retrieve records');data=await response.json()}
  for(const city of Object.keys(data.by_city).sort()){const option=document.createElement('option');option.value=city;option.textContent=city;cityFilter.appendChild(option)}
  for(const type of [...new Set(data.incidents.map(r=>r.crime_type||'unclassified'))].sort()){const option=document.createElement('option');option.value=type;option.textContent=type==='unclassified'?'Unclassified':type;typeFilter.appendChild(option)}
- cityFilter.addEventListener('change',render);typeFilter.addEventListener('change',render);document.getElementById('fit-map').addEventListener('click',fitMap);render();
+ if(!window.CRIME_BUSTERS_DATA)enableAreaAnalysis();
+ cityFilter.addEventListener('change',updateSelection);typeFilter.addEventListener('change',updateSelection);
+ document.getElementById('fit-map').addEventListener('click',fitMap);updateSelection();
 }catch(error){status.textContent='Unable to load incident records. Check that the combined database was built and Flask is running.';console.error(error)}}
 loadIncidents();
 </script></body></html>

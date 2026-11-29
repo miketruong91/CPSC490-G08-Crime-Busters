@@ -3,7 +3,10 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 
-from flask import Flask, jsonify, render_template
+from flask import Flask, jsonify, render_template, request
+
+from area_filter import filter_incidents
+from crime_frequency import analyze_frequency
 
 app = Flask(__name__)
 
@@ -96,6 +99,29 @@ def map_incidents():
             elif record['geocoding'] and 'geometry_crossing' in record['geocoding']['method']:
                 record['location_label']='Approximate intersection'
             records.append(record)
+        if any(key in request.args for key in ("lat", "lon", "radius_miles")):
+            try:
+                center_lat = float(request.args["lat"])
+                center_lon = float(request.args["lon"])
+                radius = float(request.args["radius_miles"])
+                selected = filter_incidents(records, center_lat, center_lon, radius)
+            except (KeyError, ValueError):
+                return jsonify(error="Enter a valid center and a finite, nonnegative radius in miles."), 400
+
+            city = request.args.get("city")
+            crime_type = request.args.get("crime_type")
+            if city is not None:
+                selected = [record for record in selected if record["city"] == city]
+            if crime_type is not None:
+                selected = [record for record in selected
+                            if (record["crime_type"] or "unclassified") == crime_type]
+            counts = analyze_frequency(selected)
+            return jsonify(
+                incidents=selected,
+                total_incidents=counts["total_incidents"],
+                by_crime_type=counts["by_crime_type"],
+            )
+
         return jsonify(count=len(records), total_records=len(rows),
                        unmapped_count=len(rows)-len(records), by_city=by_city, incidents=records)
 
