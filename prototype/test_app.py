@@ -66,6 +66,44 @@ def test_map_route_serves_expected_page(client):
     assert 'id="map"' in html
     assert 'id="crime-type-filter"' in html
     assert "leaflet.js" in html
+    assert 'id="area-form"' in html
+    assert 'id="area-table"' in html
+    assert "Analyze around map center" in html
+
+
+def test_area_summary_uses_the_same_records_as_the_map(client):
+    # Two calls share a point. Keep the record without a category in the total.
+    with sqlite3.connect(app.config["DATABASE"]) as connection:
+        connection.execute("UPDATE incidents SET city = 'City A' WHERE id = 1")
+        connection.execute("""INSERT INTO incidents
+            (source, source_record_id, record_kind, city, latitude, longitude, location_precision)
+            VALUES ('test_source', '004', 'call_for_service', 'City B', 33.64, -117.91, 'block')""")
+    params = {"lat": 33.64, "lon": -117.91, "radius_miles": 0}
+
+    def summary(**filters):
+        response = client.get("/api/map-incidents", query_string={**params, **filters})
+        assert response.status_code == 200
+        result = response.get_json()
+        assert result["total_incidents"] == len(result["incidents"])
+        return ([row["source_record_id"] for row in result["incidents"]],
+                result["by_crime_type"])
+
+    assert summary() == (["001", "004"], {"burglary": 1})
+    assert summary(radius_miles=2) == (["001", "002", "004"], {"burglary": 1, "theft": 1})
+    assert summary(city="City B", crime_type="unclassified") == (["004"], {})
+    assert summary(city="City A", crime_type="unclassified") == ([], {})
+
+
+@pytest.mark.parametrize("params", [
+    {"lat": "33.64", "radius_miles": "1"},
+    {"lat": "91", "lon": "0", "radius_miles": "1"},
+    {"lat": "0", "lon": "0", "radius_miles": "-1"},
+    {"lat": "0", "lon": "0", "radius_miles": "nan"},
+])
+def test_invalid_area_is_a_client_error(client, params):
+    response = client.get("/api/map-incidents", query_string=params)
+    assert response.status_code == 400
+    assert "error" in response.get_json()
 
 
 def test_incidents_route_returns_expected_records(client):
