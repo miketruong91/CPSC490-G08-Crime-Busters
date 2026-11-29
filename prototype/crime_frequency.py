@@ -4,14 +4,41 @@ Input is the iterable of records already selected by area_filter.filter_incident
 Missing/invalid category and timestamp values are not included in their group
 counts. The overall incident count still includes every selected record.
 
-AI-assisted draft; verify behavior with the team's eventual real data schema.
+Standardized rows use incident_date and incident_time from the map API.
 """
 from collections import Counter
 from datetime import date, datetime, time
 
 
+def _iso_date(value):
+    if isinstance(value, datetime):
+        value = value.date()
+    if isinstance(value, date):
+        return value.isoformat()
+    if isinstance(value, str):
+        try:
+            return date.fromisoformat(value.strip()).isoformat()
+        except ValueError:
+            pass
+    return None
+
+
+def _hour_bucket(value):
+    if isinstance(value, str):
+        try:
+            value = time.fromisoformat(value.strip())
+        except ValueError:
+            return None
+    if isinstance(value, time):
+        return f"{value.hour:02d}:00"
+    return None
+
+
 def _date_and_hour(incident):
     """Return (ISO date, hour) or (None, None) for unavailable timestamps."""
+    if "incident_date" in incident or "incident_time" in incident:
+        return _iso_date(incident.get("incident_date")), _hour_bucket(incident.get("incident_time"))
+
     raw = incident.get("datetime")
     if raw is None:
         raw = incident.get("timestamp")
@@ -24,29 +51,10 @@ def _date_and_hour(incident):
         except ValueError:
             pass
 
-    day = incident.get("date")
-    hour_value = incident.get("time")
-    try:
-        if isinstance(day, datetime):
-            day = day.date()
-        if isinstance(day, date):
-            parsed_day = day.isoformat()
-        elif isinstance(day, str):
-            parsed_day = date.fromisoformat(day.strip()).isoformat()
-        else:
-            return None, None
-    except ValueError:
+    day = _iso_date(incident.get("date"))
+    if day is None:
         return None, None
-
-    if isinstance(hour_value, time):
-        return parsed_day, f"{hour_value.hour:02d}:00"
-    if isinstance(hour_value, str):
-        try:
-            parsed_time = time.fromisoformat(hour_value.strip())
-            return parsed_day, f"{parsed_time.hour:02d}:00"
-        except ValueError:
-            return parsed_day, None
-    return parsed_day, None
+    return day, _hour_bucket(incident.get("time"))
 
 
 def analyze_frequency(incidents):

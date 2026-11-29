@@ -34,10 +34,10 @@ Frequency output contains total_incidents, by_crime_type, by_date, and by_hour.
 Dates use YYYY-MM-DD; hour buckets use HH:00 and combine the same hour of day
 across dates. These are hour-of-day counts, not combined date/hour intervals.
 
-The current frequency module accepts date/time or datetime/timestamp, while
-format v1 supplies incident_date/incident_time. A reviewed adapter or interface
-change and integration tests are required; direct compatibility is not assumed.
-No timezone conversion may be invented for records with an unknown timezone.
+The frequency module reads incident_date and incident_time directly from the
+Flask response and preserves both fields. Each available component contributes
+to its own group. Legacy date/time and datetime/timestamp inputs are also
+supported. Hour buckets use the source clock time.
 
 ## Functional requirements
 
@@ -77,9 +77,9 @@ These checks elaborate the existing objectives; they do not replace issue criter
 
 The standalone area_filter.py and crime_frequency.py modules and synthetic
 tests exist under prototype/. The referenced analysis document records those
-checks. They do not establish standardized-record integration, database-backed
-application summaries, or charts. This specification adds no implementation
-and does not close #15 or #16.
+checks. A Flask integration test passes selected SQLite records into the frequency
+module and verifies the resulting totals, types, dates and hours. Displaying
+database-backed summaries and charts remains work under #19 and #20.
 
 Run existing module tests from the repository root:
 
@@ -91,7 +91,6 @@ Run existing module tests from the repository root:
 
 | Decision | Owner | Needed by |
 |---|---|---|
-| Adapter versus analysis interface change for standardized fields | Goal 1 and Goal 2 owners | Before standardized-data integration |
 | Reporting timezone and behavior when date/time components are incomplete | Goal 1 and Goal 2 owners | Before cross-source temporal summaries |
 | Whether canceled calls and other dispositions are excluded from particular analyses | Team | Before interpreting source counts |
 | Chart forms, presentation of incomplete grouping coverage, and selection interface | Goal 2 and Goal 3 owners | Before chart implementation |
