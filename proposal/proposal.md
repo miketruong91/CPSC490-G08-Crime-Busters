@@ -92,7 +92,7 @@ The proposed extension lets a reader choose the center and radius, narrow the se
 
 **Anaheim Crime.** The independent Anaheim Crime site lets a reader filter incident records, see category totals, and inspect the published location of an individual case [5]. Its snapshot also illustrates the limits of those views. The site identifies the dates its incident feed covers and explains that usable coordinates are absent for these records. The team imported its September incident records separately from the annual statistics presented on the site. Adding an annual total to individual cases would mix two units of observation and distort every subsequent count. The prototype uses documented approximate locations where a match is available and retains the reported location for inspection. The [map coverage notes](../docs/multi-city-map.md) describe which records could be placed. The team obtained the sample through the independent site and has yet to verify it against the upstream city records.
 
-**LexisNexis Community Crime Map.** LexisNexis describes a public service that lets residents browse agency-supplied records on a map or in a grid and subscribe to neighborhood activity reports [3], [4]. The neighborhood report addresses a recurring need that a saved class snapshot cannot meet. Our project draws on the connection between a geographic view and its underlying records. For the library question, our contribution is a reproducible answer for a specified input. A reviewer can load the same saved records, choose a known center and distance, identify the expected record IDs, and check whether the marker details and frequency totals account for those IDs. This also gives the reviewer a way to explain a discrepancy, such as two records sharing one point or a dated record having no published hour.
+**LexisNexis Community Crime Map.** LexisNexis describes a public service that lets residents browse agency-supplied records on a map or in a grid and subscribe to neighborhood activity reports [4]. Anaheim Police directs residents to this platform and describes a search by radius around a home, school or office, with filters for date and incident type [3]. A resident could already use that search for the library example. The neighborhood report addresses a recurring need that a saved class snapshot cannot meet. Our project draws on the connection between a geographic view and its underlying records. For the library question, our contribution is a reproducible answer for a specified input. A reviewer can load the same saved records, choose a known center and distance, identify the expected record IDs, and check whether the marker details and frequency totals account for those IDs. This also gives the reviewer a way to explain a discrepancy, such as two records sharing one point or a dated record having no published hour.
 
 ### 1.2 Problem Statements
 
@@ -426,9 +426,9 @@ Accessed: October 20, 2026.
 https://www2.cityoffullerton.com/webdata/apps/cfs/
 Accessed: October 20, 2026.
 
-- [3] LexisNexis Risk Solutions, “Community Crime Map.”
-https://risk.lexisnexis.com/products/community-crime-map
-Accessed: October 20, 2026.
+- [3] Anaheim Police Department, “Community Crime Map.”
+https://pd.anaheim.net/280/Community-Crime-Map
+Accessed: November 28, 2026.
 
 - [4] LexisNexis Risk Solutions, “Crime Analytics and Mapping.”
 https://risk.lexisnexis.com/law-enforcement-and-public-safety/crime-analytics-and-mapping
