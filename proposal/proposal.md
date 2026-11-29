@@ -78,41 +78,29 @@ This proposal presents the initial design and development plan for our Crime Bus
 
 ## 1. Introduction
 
-Crime data is gathered by law enforcement agencies to document theft, burglary, vandalism, assault, and other reported criminal activity. Some of this information is shared with the public through crime reports, online databases, and other resources. However, crime datasets can contain large numbers of records distributed across different sources. This can make it difficult for users to search the information and understand reported crime activity within a particular area.
+A resident looking up police activity near a library might ask how many burglary reports appeared within a mile of the building and when they occurred. The answer depends first on what the police agency published. A dispatcher can record a burglary alarm before an officer knows what triggered it. An incident report describes a different stage of police work. If a search counts both simply because their descriptions contain the word “burglary,” the resulting number answers a different question from the one the resident asked.
 
-The Interactive Crime Map and Database project aims to make crime data easier to discover, filter, and interpret. The proposed system will use selected publicly available crime records and store them in a structured database. Users will be able to view incidents on an interactive map and search or filter the information by location, crime type, date, and time. This will provide a more organized way to explore the selected records.
+Crime Busters brings together three public samples from Orange County, California. The database holds 19 Costa Mesa burglary-related calls for service, 96 Fullerton calls for service, and 255 Anaheim incident records. The Costa Mesa sample covers one category. The Fullerton sample covers November 23–24, 2026, and the Anaheim sample covers September 18–25, 2026. These differences matter even for a simple comparison. Anaheim contributes the largest number of records to this database, but the cities were observed for different lengths of time and the sources counted different kinds of events. A ranking of the three sample totals would tell a reader little about the relative safety of the cities. The [source evaluation](../docs/source-evaluation.md) documents the two added samples. [[task:#97]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/97)
 
-A central feature of the project is allowing users to select a location and define a custom search radius around it. The system will identify incidents within that radius and provide summaries of crime type, frequency, date, and time. For example, users could examine whether certain reported crime types appear more frequently on particular days or during particular time periods.
+The current Flask application reads the standardized records from SQLite and displays the records with coordinates on a Leaflet map. A reader can filter by city and category, then open a marker to inspect the records at that location. Some points represent a reported block or intersection. Seventeen records have no usable coordinates and stay in the database, where they remain available for checks on the import. Both details affect the library example. A point near the edge of a search circle may represent an approximate location, and a record without a point cannot be placed inside or outside the circle.
 
-The application will combine data organization, geographic searching, filtering, statistical summaries, and crime visualization. Existing applications offer overlapping capabilities, as discussed in Section 1.1. Our project will focus on implementing and testing these functions together for selected public datasets, allowing users to view incidents and summaries for the same area and search criteria.
+The proposed extension lets a reader choose the center and radius, narrow the selection by category and time, and see how many records meet those conditions. The same selection should supply the map, the total, and the breakdowns. The team can test that claim on a small set of records with known locations and times before interpreting a result from a city sample. The sections below explain what existing tools offer a reader and which three problems the project will evaluate. [[task:#105]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/105)
 
 ### 1.1 Related Work
 
-Public crime information is available through municipal applications and broader crime-mapping platforms. We compared Costa Mesa's Police Incidents Viewer, Fullerton's Calls for Service application, and LexisNexis Community Crime Map. The comparison considers their published information, geographic scope, analytical features, and relevance to our planned application.
+**Costa Mesa and Fullerton.** Costa Mesa's ArcGIS service organizes police calls into layers by category and recent time window [1]. It is a good starting point for a resident who knows which city and category to inspect. It also makes the choice of input explicit for our project. The saved Costa Mesa sample comes from the burglary layer, so a search of that sample could say nothing about how often traffic calls occurred. Fullerton's city-hosted Calls for Service viewer takes the call as its starting point [2]. The team's saved tables include a call identifier, description, reported location and timestamp. The identifiers proved useful when the same call appeared in overlapping tables. Four repeated entries could be removed without guessing whether two similar descriptions referred to the same event. Fullerton's block and intersection descriptions pose a different problem. Before a call can participate in the library search, the project must document how that description became a point and how precise the point is.
 
-| Existing approach | What it does | Pros | Cons | Why ours differs |
-|---|---|---|---|---|
-| Costa Mesa Police Incidents Viewer [1] | Presents police calls for service through geographic layers organized by incident category and recent time periods, including the past 24 hours, 3 days, 7 days, and 14 days. | Official municipal source with geographic information and a structured ArcGIS service. | The documented layers focus on recent Costa Mesa activity; calls include non-crime categories and require careful interpretation. | Our project plans to standardize selected records in a database and connect custom-radius searches with category and time summaries. |
-| Fullerton Police Calls for Service [2] | Publishes call records with incident numbers, call descriptions, timestamps, and block-level locations. | Official local source with details useful for examining individual calls. | Calls include non-crime activity, and block-level locations limit geographic precision. | Our project plans to connect selected records with map-based exploration, combined filters, and summaries for a selected area. |
-| LexisNexis Community Crime Map [3], [4] | Provides agency-supplied crime information through maps, grids, charts, and analytics, with neighborhood reports and anonymous tips. | Combines geographic and statistical views and receives data directly from law enforcement agencies. | Public information depends on what agencies choose to share; privacy processing limits some location and personal details. | Our project has a narrower scope focused on implementing and testing a documented data-processing workflow, radius searches, filters, and summaries for selected datasets. |
+**Anaheim Crime.** The independent Anaheim Crime site lets a reader filter incident records, see category totals, and inspect the published location of an individual case [5]. Its snapshot also illustrates the limits of those views. The site identifies the dates its incident feed covers and explains that usable coordinates are absent for these records. The team imported its September incident records separately from the annual statistics presented on the site. Adding an annual total to individual cases would mix two units of observation and distort every subsequent count. The prototype uses documented approximate locations where a match is available and retains the reported location for inspection. The [map coverage notes](../docs/multi-city-map.md) describe which records could be placed. The team obtained the sample through the independent site and has yet to verify it against the upstream city records.
 
-The municipal applications provide local police activity information, while Community Crime Map combines incident mapping with analytical views. This comparison shows that maps and statistics alone do not distinguish our proposal. Our project will focus on connecting data standardization, custom-radius searches, combined filters, and summaries of the same selected incidents in a smaller application. We will evaluate whether these functions return consistent and correct results using documented test datasets.
-
-Calls for service must also be distinguished from confirmed crimes. If a selected source contains both crime-related and other service activity, our data-processing rules will document how those categories are interpreted and included.
+**LexisNexis Community Crime Map.** LexisNexis describes a public service that lets residents browse agency-supplied records on a map or in a grid and subscribe to neighborhood activity reports [4]. Anaheim Police directs residents to this platform and describes a search by radius around a home, school or office, with filters for date and incident type [3]. A resident could already use that search for the library example. The neighborhood report addresses a recurring need that a saved class snapshot cannot meet. Our project draws on the connection between a geographic view and its underlying records. For the library question, our contribution is a reproducible answer for a specified input. A reviewer can load the same saved records, choose a known center and distance, identify the expected record IDs, and check whether the marker details and frequency totals account for those IDs. This also gives the reviewer a way to explain a discrepancy, such as two records sharing one point or a dated record having no published hour.
 
 ### 1.2 Problem Statements
 
-**P1 — Inconsistent data formats:** Publicly available records may use different field names, date and time formats, and incident categories across sources. These differences make records difficult to organize and compare consistently.
+**P1 — Preserving what each source counted.** A Fullerton call labelled “ALARM BURGLARY” and an Anaheim burglary incident can look alike in a keyword search. Combining them under one category loses the distinction between a request for service and a recorded incident. Goal 1 addresses this problem through source selection, normalization and storage (Objectives 1.1–1.3). A reviewer can trace a stored row back to its source identifier and original description, check how its category was assigned, and import the same input twice to verify that the second load adds no duplicate records.
 
-**P2 — Difficulty interpreting selected-area activity:** Individual incident records do not directly summarize crime-type frequencies or changes over time within an area selected by the user. Users must perform additional analysis to identify these patterns.
+**P2 — Interpreting frequencies for a selected area.** A user counting markers by eye would undercount the records on the saved three-city map. Its 353 mapped records occupy 310 distinct locations when grouped by city and coordinates. All 353 have a date, but only 107 have a usable time of day. An hourly breakdown of that full selection can therefore describe 107 records. The other 246 have an unknown hour, and treating them as midnight would create a peak the sources never reported. Goal 2 addresses this problem through frequency calculations and displayed summaries (Objectives 2.1–2.2). For a known selection, the total should match the number of selected record IDs. The counts for known hours plus the number with missing hours should reconcile to that same total. Applying a narrower selection should update each figure together.
 
-**P3 — Difficulty narrowing records to an area of interest:** Users need to identify records relevant to a chosen location, distance, crime type, date, and time period. Reviewing broader collections of records makes this task more difficult.
-
-| Problem | Addressed by |
-|---|---|
-| P1 — Inconsistent data formats | Goal 1: Establish a reliable and structured crime data foundation; Objectives 1.1–1.3 |
-| P2 — Difficulty interpreting selected-area activity | Goal 2: Identify possible crime patterns; Objectives 2.1–2.2 |
-| P3 — Difficulty narrowing records to an area of interest | Goal 3: Integrate an interactive map for exploring incidents within a selected area; Objectives 3.1–3.3 |
+**P3 — Determining which records fall inside the search area.** A reader can name a center and radius precisely even when a source gives only a block or intersection. Two people inspecting the same map by eye may also disagree about a point on the edge of the circle. Goal 3 addresses this problem through marker details, combined filters and radius selection (Objectives 3.1–3.3). A reproducible check places records inside, on and outside a known boundary. The expected selection includes the first two, then retains only the records meeting the chosen category and date or time criteria. A reviewer can compare the resulting IDs with the marker details while keeping the source location's precision visible.
 
 ## 2. Goals and Objectives
 
@@ -428,6 +416,8 @@ For the Goal 2 Preview writing task (#101), ChatGPT drafted the revised Goal 2 s
 
 For task #18, ChatGPT drafted the standardized date/time support, regression tests and associated documentation changes. It ran the focused tests and compared the results with SQL counts for the saved map snapshot. These changes cover frequency computation; the planned browser summaries and charts have separate acceptance checks.
 
+For Preview task #105, ChatGPT (OpenAI) drafted the new wording of §§1, 1.1 and 1.2 and the accompanying disclosure and reference entry (approximately 100% of their initial wording). It checked the comparison against the cited sources and project import notes, and counted records, locations, dates and usable times in the saved map export. The initial draft still requires the authors’ own revision and independent review before submission.
+
 ## 8. References
 
 - [1] City of Costa Mesa, “PoliceIncidents (MapServer),” ArcGIS REST Services Directory.
@@ -438,10 +428,14 @@ Accessed: October 20, 2026.
 https://www2.cityoffullerton.com/webdata/apps/cfs/
 Accessed: October 20, 2026.
 
-- [3] LexisNexis Risk Solutions, “Community Crime Map.”
-https://risk.lexisnexis.com/products/community-crime-map
-Accessed: October 20, 2026.
+- [3] Anaheim Police Department, “Community Crime Map.”
+https://pd.anaheim.net/280/Community-Crime-Map
+Accessed: November 28, 2026.
 
 - [4] LexisNexis Risk Solutions, “Crime Analytics and Mapping.”
 https://risk.lexisnexis.com/law-enforcement-and-public-safety/crime-analytics-and-mapping
 Accessed: October 20, 2026.
+
+- [5] Anaheim Crime, “Anaheim crime records,” independent public data site.
+https://anaheimcrime.com/
+Accessed: November 28, 2026.
