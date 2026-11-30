@@ -78,41 +78,29 @@ This proposal presents the initial design and development plan for our Crime Bus
 
 ## 1. Introduction
 
-Crime data is gathered by law enforcement agencies to document theft, burglary, vandalism, assault, and other reported criminal activity. Some of this information is shared with the public through crime reports, online databases, and other resources. However, crime datasets can contain large numbers of records distributed across different sources. This can make it difficult for users to search the information and understand reported crime activity within a particular area.
+A resident looking up police activity near a library might ask how many burglary reports appeared within a mile of the building and when they occurred. The answer depends first on what the police agency published. A dispatcher can record a burglary alarm before an officer knows what triggered it. An incident report describes a different stage of police work. If a search counts both simply because their descriptions contain the word “burglary,” the resulting number answers a different question from the one the resident asked.
 
-The Interactive Crime Map and Database project aims to make crime data easier to discover, filter, and interpret. The proposed system will use selected publicly available crime records and store them in a structured database. Users will be able to view incidents on an interactive map and search or filter the information by location, crime type, date, and time. This will provide a more organized way to explore the selected records.
+Crime Busters brings together three public samples from Orange County, California. The database holds 19 Costa Mesa burglary-related calls for service, 96 Fullerton calls for service, and 255 Anaheim incident records. The Costa Mesa sample covers one category. The Fullerton sample covers November 23–24, 2026, and the Anaheim sample covers September 18–25, 2026. These differences matter even for a simple comparison. Anaheim contributes the largest number of records to this database, but the cities were observed for different lengths of time and the sources counted different kinds of events. A ranking of the three sample totals would tell a reader little about the relative safety of the cities. The [source evaluation](../docs/source-evaluation.md) documents the two added samples. [[task:#97]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/97)
 
-A central feature of the project is allowing users to select a location and define a custom search radius around it. The system will identify incidents within that radius and provide summaries of crime type, frequency, date, and time. For example, users could examine whether certain reported crime types appear more frequently on particular days or during particular time periods.
+The current Flask application reads the standardized records from SQLite and displays the records with coordinates on a Leaflet map. A reader can filter by city and category, then open a marker to inspect the records at that location. Some points represent a reported block or intersection. Seventeen records have no usable coordinates and stay in the database, where they remain available for checks on the import. Both details affect the library example. A point near the edge of a search circle may represent an approximate location, and a record without a point cannot be placed inside or outside the circle.
 
-The application will combine data organization, geographic searching, filtering, statistical summaries, and crime visualization. Existing applications offer overlapping capabilities, as discussed in Section 1.1. Our project will focus on implementing and testing these functions together for selected public datasets, allowing users to view incidents and summaries for the same area and search criteria.
+The proposed extension lets a reader choose the center and radius, narrow the selection by category and time, and see how many records meet those conditions. The same selection should supply the map, the total, and the breakdowns. The team can test that claim on a small set of records with known locations and times before interpreting a result from a city sample. The sections below explain what existing tools offer a reader and which three problems the project will evaluate. [[task:#105]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/105)
 
 ### 1.1 Related Work
 
-Public crime information is available through municipal applications and broader crime-mapping platforms. We compared Costa Mesa's Police Incidents Viewer, Fullerton's Calls for Service application, and LexisNexis Community Crime Map. The comparison considers their published information, geographic scope, analytical features, and relevance to our planned application.
+**Costa Mesa and Fullerton.** Costa Mesa's ArcGIS service organizes police calls into layers by category and recent time window [1]. It is a good starting point for a resident who knows which city and category to inspect. It also makes the choice of input explicit for our project. The saved Costa Mesa sample comes from the burglary layer, so a search of that sample could say nothing about how often traffic calls occurred. Fullerton's city-hosted Calls for Service viewer takes the call as its starting point [2]. The team's saved tables include a call identifier, description, reported location and timestamp. The identifiers proved useful when the same call appeared in overlapping tables. Four repeated entries could be removed without guessing whether two similar descriptions referred to the same event. Fullerton's block and intersection descriptions pose a different problem. Before a call can participate in the library search, the project must document how that description became a point and how precise the point is.
 
-| Existing approach | What it does | Pros | Cons | Why ours differs |
-|---|---|---|---|---|
-| Costa Mesa Police Incidents Viewer [1] | Presents police calls for service through geographic layers organized by incident category and recent time periods, including the past 24 hours, 3 days, 7 days, and 14 days. | Official municipal source with geographic information and a structured ArcGIS service. | The documented layers focus on recent Costa Mesa activity; calls include non-crime categories and require careful interpretation. | Our project plans to standardize selected records in a database and connect custom-radius searches with category and time summaries. |
-| Fullerton Police Calls for Service [2] | Publishes call records with incident numbers, call descriptions, timestamps, and block-level locations. | Official local source with details useful for examining individual calls. | Calls include non-crime activity, and block-level locations limit geographic precision. | Our project plans to connect selected records with map-based exploration, combined filters, and summaries for a selected area. |
-| LexisNexis Community Crime Map [3], [4] | Provides agency-supplied crime information through maps, grids, charts, and analytics, with neighborhood reports and anonymous tips. | Combines geographic and statistical views and receives data directly from law enforcement agencies. | Public information depends on what agencies choose to share; privacy processing limits some location and personal details. | Our project has a narrower scope focused on implementing and testing a documented data-processing workflow, radius searches, filters, and summaries for selected datasets. |
+**Anaheim Crime.** The independent Anaheim Crime site lets a reader filter incident records, see category totals, and inspect the published location of an individual case [5]. Its snapshot also illustrates the limits of those views. The site identifies the dates its incident feed covers and explains that usable coordinates are absent for these records. The team imported its September incident records separately from the annual statistics presented on the site. Adding an annual total to individual cases would mix two units of observation and distort every subsequent count. The prototype uses documented approximate locations where a match is available and retains the reported location for inspection. The [map coverage notes](../docs/multi-city-map.md) describe which records could be placed. The team obtained the sample through the independent site and has yet to verify it against the upstream city records.
 
-The municipal applications provide local police activity information, while Community Crime Map combines incident mapping with analytical views. This comparison shows that maps and statistics alone do not distinguish our proposal. Our project will focus on connecting data standardization, custom-radius searches, combined filters, and summaries of the same selected incidents in a smaller application. We will evaluate whether these functions return consistent and correct results using documented test datasets.
-
-Calls for service must also be distinguished from confirmed crimes. If a selected source contains both crime-related and other service activity, our data-processing rules will document how those categories are interpreted and included.
+**LexisNexis Community Crime Map.** LexisNexis describes a public service that lets residents browse agency-supplied records on a map or in a grid and subscribe to neighborhood activity reports [4]. Anaheim Police directs residents to this platform and describes a search by radius around a home, school or office, with filters for date and incident type [3]. A resident could already use that search for the library example. The neighborhood report addresses a recurring need that a saved class snapshot cannot meet. Our project draws on the connection between a geographic view and its underlying records. For the library question, our contribution is a reproducible answer for a specified input. A reviewer can load the same saved records, choose a known center and distance, identify the expected record IDs, and check whether the marker details and frequency totals account for those IDs. This also gives the reviewer a way to explain a discrepancy, such as two records sharing one point or a dated record having no published hour.
 
 ### 1.2 Problem Statements
 
-**P1 — Inconsistent data formats:** Publicly available records may use different field names, date and time formats, and incident categories across sources. These differences make records difficult to organize and compare consistently.
+**P1 — Preserving what each source counted.** A Fullerton call labelled “ALARM BURGLARY” and an Anaheim burglary incident can look alike in a keyword search. Combining them under one category loses the distinction between a request for service and a recorded incident. Goal 1 addresses this problem through source selection, normalization and storage (Objectives 1.1–1.3). A reviewer can trace a stored row back to its source identifier and original description, check how its category was assigned, and import the same input twice to verify that the second load adds no duplicate records.
 
-**P2 — Difficulty interpreting selected-area activity:** Individual incident records do not directly summarize crime-type frequencies or changes over time within an area selected by the user. Users must perform additional analysis to identify these patterns.
+**P2 — Interpreting frequencies for a selected area.** A user counting markers by eye would undercount the records on the saved three-city map. Its 353 mapped records occupy 310 distinct locations when grouped by city and coordinates. All 353 have a date, but only 107 have a usable time of day. An hourly breakdown of that full selection can therefore describe 107 records. The other 246 have an unknown hour, and treating them as midnight would create a peak the sources never reported. Goal 2 addresses this problem through frequency calculations and displayed summaries (Objectives 2.1–2.2). For a known selection, the total should match the number of selected record IDs. The counts for known hours plus the number with missing hours should reconcile to that same total. Applying a narrower selection should update each figure together.
 
-**P3 — Difficulty narrowing records to an area of interest:** Users need to identify records relevant to a chosen location, distance, crime type, date, and time period. Reviewing broader collections of records makes this task more difficult.
-
-| Problem | Addressed by |
-|---|---|
-| P1 — Inconsistent data formats | Goal 1: Establish a reliable and structured crime data foundation; Objectives 1.1–1.3 |
-| P2 — Difficulty interpreting selected-area activity | Goal 2: Identify possible crime patterns; Objectives 2.1–2.2 |
-| P3 — Difficulty narrowing records to an area of interest | Goal 3: Integrate an interactive map for exploring incidents within a selected area; Objectives 3.1–3.3 |
+**P3 — Determining which records fall inside the search area.** A reader can name a center and radius precisely even when a source gives only a block or intersection. Two people inspecting the same map by eye may also disagree about a point on the edge of the circle. Goal 3 addresses this problem through marker details, combined filters and radius selection (Objectives 3.1–3.3). A reproducible check places records inside, on and outside a known boundary. The expected selection includes the first two, then retains only the records meeting the chosen category and date or time criteria. A reviewer can compare the resulting IDs with the marker details while keeping the source location's precision visible.
 
 ## 2. Goals and Objectives
 
@@ -191,7 +179,11 @@ Figure 2 treats Crime Busters as one system and shows its external actors. A tea
 
 *Figure 2 — Proposed system context; the conditional basemap arrows do not imply an adopted provider.*
 
-[Figure 3 — Initial SQLite entity relationship model](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/blob/develop/docs/design/crime-database-er.md#entity-relationship-diagram). Each standardized incident can have zero or more quality flags. The model and schema were delivered in [PR #73](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/pull/73).
+![SQLite entity relationship model showing incidents and their associated quality flags](../docs/design/diagrams/crime-database-er.png)
+
+*Figure 3 — SQLite incident and quality-flag relationships. PK denotes primary key; FK denotes foreign key.*
+
+Each standardized incident can have zero or more quality flags. The model and schema were delivered in [PR #73](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/pull/73). The [editable ER design](../docs/design/crime-database-er.md) provides supporting design notes. [[task:#32]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/32)
 
 The SQLite schema gives each incident an internal integer key and enforces uniqueness on the pair of source and source record ID. The source record ID stays text to preserve leading zeros. Each associated flag uses the incident key and flag name together as its key. Separate nullable date, time, timezone, and coordinate fields let the database preserve incomplete records while downstream filters exclude them when the relevant value is unavailable. The source classification and location precision travel with the record so the application can distinguish a block-level call for service from a precise, confirmed incident.
 
@@ -219,19 +211,128 @@ Figure 6 proposes that Flask validate the center, radius, and active filters bef
 
 ### Goal 1 requirements and planned activities
 
-The initial scope covers evaluating a public source, saving a local snapshot, normalizing it to the [standardized format](../docs/crime-data-format.md), and retrieving standardized records from SQLite. Source evaluation must document the publisher, access method, fields, and known limits. The normalizer must produce all 17 exchange fields for accepted records and preserve source identity, nullable values, and quality flags. It must hold records with missing required identifiers or conflicting duplicates. Repeated loads of identical input must leave stored values and counts unchanged. Raw and generated data stay local while reuse terms are unresolved.
+Goal 1 establishes the data foundation used by the map and analysis components. Its purpose is to preserve the meaning of public records while converting differences in source structure into a consistent representation. A record must remain identifiable after normalization, storage, and retrieval. Missing or uncertain information must also remain visible so that later application features do not treat incomplete records as complete observations. This goal is tracked in [[epic:#3]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/3), with collection, standardization, and storage requirements defined in the [Goal 1 specification](../docs/specs/crime-data-foundation.md).
 
-The [Goal 1 specification](../docs/specs/crime-data-foundation.md) defines acceptance against a saved input with known field mappings, missing values, leading-zero IDs, and duplicate cases. On a fresh database, the stored count must equal the number of unique accepted records, and retrieval must reproduce their standardized values and flags. The application must then demonstrate that it can retrieve those fields and preserve source classification and quality information for downstream use.
+#### Source evaluation and collection
 
-Source evaluation and field verification are tracked in [[task:#8]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/8), [[task:#9]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/9). The checked sample contains 19 historical Costa Mesa burglary calls for service. It is evidence for the pipeline, with final source adoption, minimum dataset size, reuse terms, timezone, location accuracy, and refresh frequency still open. The exchange format, normalizer, schema, loader, and verification are tracked in [[task:#10]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/10), [[task:#11]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/11), [[task:#32]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/32), [[task:#35]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/35), [[task:#36]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/36). The next step is to confirm the evaluation dataset and verify retrieval through the application. The written specification for this goal and Goal 2 was delivered under [[task:#79]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/79).
+Source evaluation begins with identifying the publisher, access method, available fields, coverage period, and known limitations. A source must provide enough information to support the intended application behavior, but public visibility alone does not establish that its records are suitable for every use. The team must also examine the meaning of the records, location precision, missing values, and any conditions affecting collection or redistribution. These decisions support the collection objective in [[story:#4]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/4).
+
+The current prototype uses an inspected response from Costa Mesa’s burglary-related layer 57. The saved sample contains 19 historical calls for service. These records represent reported calls rather than confirmed crime counts. A canceled call and a call requiring a report may have different meanings even when they appear within the same source layer. The application must preserve the available description and disposition rather than interpret every row as a confirmed burglary.
+
+The [source evaluation document](../docs/crime-data-sources.md) records the inspected fields and limitations. The historical dates in the sample demonstrate why the application must examine record dates rather than assume that a source label describes the actual coverage period. The sample supports development and verification of the import workflow; its size does not establish a final minimum dataset requirement.
+
+The prototype follows a saved-snapshot approach. A source response can be inspected and processed repeatedly without requesting new provider data during every map interaction. This makes it possible to compare normalization and database results against the same input. It also separates preparation failures from application searches: an unavailable provider does not have to interrupt exploration of records already loaded locally.
+
+Source identification is tracked in [[task:#8]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/8), and verification of the required source fields is tracked in [[task:#9]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/9). Final source adoption, reuse terms, and refresh frequency remain unresolved. Additional cities, including Anaheim and Fullerton, are possible future sources. Their integration would require separate evaluation and field mappings; the existing Costa Mesa normalizer does not establish support for those sources.
+
+#### Standardized record structure
+
+The standardization objective defines a shared representation between source collection and database storage. Without this representation, each downstream component would need to interpret provider-specific field names and missing-value conventions. The exchange format instead gives the importer, database loader, and later application features a common set of fields. This work supports [[story:#5]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/5).
+
+The [standardized data format](../docs/crime-data-format.md) defines a UTF-8 JSON array containing 17 fields per accepted record. These fields cover source identity, record classification, incident descriptions, location information, date and time, coordinates, disposition, and quality flags. Some fields may contain null values because the source does not provide verified information. Requiring the field to exist makes the structure predictable without requiring the normalizer to invent a value.
+
+The combination of `source` and `source_record_id` identifies a record. A source record identifier is stored as text because its meaning is an identifier rather than a quantity. For example, an identifier containing leading zeros must retain those zeros. Source identity is also necessary for future expansion because two agencies may use the same record number for unrelated events.
+
+The format separates a standardized crime category from the original source code and description. The category supports consistent filtering, while the original values preserve the provider’s wording for inspection. The current normalizer assigns the burglary category based on the selected Costa Mesa layer. This behavior must not be generalized to unrelated source layers or other cities without a verified mapping.
+
+The format also distinguishes the event’s classification from its geographic precision. A call for service remains a call for service after normalization, and a block-level location remains block-level. Displaying a marker does not establish that its coordinates identify an exact address.
+
+*Table 1 — Selected field conversions for a synthetic Costa Mesa-shaped test record.*
+
+| Source field or context | Input | Standardized field | Output |
+|---|---|---|---|
+| Costa Mesa layer 57 mapping | Burglary-related layer | `source` | `costa_mesa_police_incidents` |
+| `ID` | `000123` | `source_record_id` | `"000123"` |
+| Source classification | Call for service | `record_kind` | `call_for_service` |
+| Evaluated layer | Burglary | `crime_type` | `burglary` |
+| `CallDate` | `07/26/2025` | `incident_date` | `2025-07-26` |
+| `CallTime` | `12:12:51` | `incident_time` | `12:12:51` |
+| `Dispo` | Spaces only | `disposition` | `null` |
+| Unverified source timezone | Unknown | `timezone` | `null` |
+| Source location precision | Block-level | `location_precision` | `block` |
+| Validation results | Timezone unverified; location not exact | `quality_flags` | `timezone_unverified`, `location_not_exact` |
+
+This an example and shows selected fields rather than all 17 exchange fields. The conversion rules are defined in [Standardized Crime Data Format](../docs/crime-data-format.md). [[task:#10]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/10) [[task:#11]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/11)
+
+#### Normalization and incomplete records
+
+The implemented normalizer converts Costa Mesa layer 57 features into the standardized representation. It trims surrounding whitespace and represents missing optional information as null. This allows the loader and application to distinguish an unavailable value from an actual value supplied by the source.
+
+Dates and times require validation before they can support reliable filtering. The normalizer converts valid source dates into the standardized year-month-day representation and validates time values. Missing or invalid date and time values are represented as null and accompanied by the appropriate quality flags. The source timezone remains null because it has not been verified. The presence of a date and time does not justify assigning a timezone without evidence.
+
+Coordinate validation checks whether latitude and longitude are finite numeric values within their permitted ranges. Missing coordinates are not replaced with zero, because zero is a real coordinate value and would create a misleading location. If either coordinate is missing or invalid, both standardized coordinates become null and the record receives a quality flag. The current incidents API excludes records without valid coordinate pairs from its map response.
+
+The Costa Mesa mapping uses longitude and latitude returned in the requested geographic coordinate system, EPSG:4326. The normalizer does not provide a general coordinate-conversion service for arbitrary sources. A new source using a different coordinate system would therefore require an explicit conversion decision before its locations could be used by the map.
+
+Quality flags preserve uncertainty alongside the standardized values. They allow later components to distinguish a record that lacks coordinates from one that has usable coordinates but an approximate location. Keeping this information with the record supports appropriate downstream behavior without silently discarding every incomplete observation.
+
+Records missing a required source record identifier are held rather than accepted. The current normalizer assigns the source identifier from its Costa Mesa mapping. Identical repeated records are removed from accepted output. When a later record has the same identity but conflicting values, the first accepted version is retained and the conflicting version is held for review. Format definition and normalization are tracked in [[task:#10]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/10) and [[task:#11]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/11).
+
+#### Database structure and loading
+
+The prototype stores standardized records in SQLite. A local database fits the current application because it can be created and queried without configuring a separate database server. It also provides relational constraints and repeatable queries for a saved dataset. This selection supports the present localhost prototype; it does not establish that the same deployment design will satisfy every future hosting or concurrency requirement.
+
+The schema separates incident values from associated quality flags. Each incident receives an internal integer key, while the source and source record identifier remain its external identity. A uniqueness constraint on that pair prevents repeated imports from creating multiple database rows for the same source record.
+
+Quality flags are stored as related rows because an incident can have several flags. Each flag references its incident through a foreign key, and the combination of incident key and flag name prevents duplicate flags for the same incident. Retrieval reconstructs the standardized record together with its quality information. This relationship is documented in the [database entity relationship design](../docs/design/crime-database-er.md).
+
+The loader checks whether a record with the same source identity already exists. An identical stored record is counted as unchanged. A conflicting record is held rather than silently overwriting the stored values. Newly accepted records are inserted with their quality flags. The loading summary reports inserted, unchanged, and held records so that the outcome of an import can be inspected.
+
+Parameterized SQL statements pass record values separately from SQL command text. This supports descriptions and location strings containing punctuation and avoids constructing SQL commands by concatenating source values. Database constraints provide an additional check when a record is inserted.
+
+Schema and loading work support [[story:#28]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/28) and are tracked in [[task:#32]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/32) and [[task:#35]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/35).
+
+#### Retrieval and application boundaries
+
+Retrieval must preserve the standardized values stored during import. The implemented retrieval function looks up a record by its source identity and returns its incident fields and quality flags. Quality flags are returned in a consistent sorted order. This provides a way to compare a stored record with the accepted input and supports the retrieval work in [[task:#36]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/36).
+
+The Flask map API serves a narrower purpose than complete record retrieval. Its current response selects the fields needed by the map and excludes records with unusable coordinates. Consequently, the map response should not be treated as a complete export of all 17 standardized fields and associated quality flags.
+
+Later filtering and analysis integration must define which stored fields each operation requires. A record without coordinates cannot participate in a radius calculation, while a record without a date cannot participate in a date-based selection. These limitations should be applied according to the operation rather than resolved by inventing missing information.
+
+#### Verification and acceptance
+
+Goal 1 verification compares known source fixtures, normalized values, and retrieved database records. Normalizer tests examine field mappings, identifiers, missing values, date and time handling, coordinate validation, and duplicate cases. Loader tests examine insertion, repeated loading, conflicting identities, and retrieval of values and flags.
+
+On a fresh database, the expected stored count is the number of unique accepted records in the test input. Count checks must be accompanied by value comparisons because the correct number of rows alone does not prove that their contents are correct. Retrieval checks therefore compare the stored fields and flags with the expected standardized records.
+
+The current verification function detects missing expected records and differences between stored values and supplied input. Its count check detects a count below the number of expected unique identities; it does not independently reject every unexpected extra row in an existing database. The fresh-database count test provides the separate exact-count check.
+
+Repeated loading provides another acceptance condition. Loading identical accepted input again must leave stored values and record counts unchanged. Previous prototype verification demonstrated an initial load of 19 Costa Mesa sample records followed by a repeated load reporting those records as unchanged. This demonstrates repeatability for that sample rather than a performance or completeness claim about larger datasets.
+
+The completed Flask route tests provide additional evidence at the application boundary. They check that the map page is served, that the incidents response contains the expected records in order, that records without coordinates are excluded, that an empty database produces an empty result, and that an unavailable database produces HTTP 503. These tests verify server responses. Browser interactions and JavaScript marker updates require separate verification. This coverage is tracked in [[task:#93]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/93).
+
+#### Non-functional requirements and open questions
+
+The data foundation must support reproducible imports, preserve source identity, and expose uncertainty. A saved input and a documented mapping should make an import explainable to another team member. Repeated imports must avoid accidental duplication, and conflicting records must remain visible for investigation rather than being silently overwritten.
+
+Maintainability depends on separating provider-specific mappings from the shared exchange format and database behavior. Adding another city should involve evaluating and adapting that source while preserving the meaning of existing records. A source-specific implementation must not imply that every public crime dataset follows the same categories, identifiers, or time conventions.
+
+Several decisions remain open: the final source set, minimum dataset size, reuse conditions, timezone verification, update frequency, handling of source corrections, and the interface connecting stored records to analysis. Multi-city comparisons would also require examining differences in reporting coverage and event classification before combining counts.
+
+The written Goal 1 specification is tracked in [[task:#79]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/79). This expanded explanation of the implemented data foundation, its requirements, and its remaining decisions is tracked in [[task:#95]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/95).
 
 ### Goal 2 requirements and planned activities
 
-Goal 2 covers descriptive summaries for the selected records. The application must use the same selection for map results, totals, category counts, and date and hour-of-day charts. The circular filter must use the documented distance calculation, include boundary points, and skip unusable coordinates. A record with a missing category, date, or time still contributes to the selection total and is omitted from the affected grouping. Identical inputs must produce reproducible results, and the display must explain incomplete coverage and distinguish calls for service from confirmed crime records.
+A user who selects an area on the map should be able to answer two questions about the records inside it. How many records match the selection, and how do those records break down by reported type, date and hour? The unit of analysis is one source record. A single marker can open a popup containing several calls from the same block. Counting markers would make a block with five calls look the same as a block with one. The [Goal 2 specification](../docs/specs/crime-pattern-analysis.md) therefore requires the map, totals and charts to use the same selected records. This Preview documents the analysis and its verification under [[task:#101]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/101).
 
-The [Goal 2 specification](../docs/specs/crime-pattern-analysis.md) requires comparison against hand-calculated totals and groups for a fixture with inside, boundary, outside, and unusable-coordinate records. Tests must also cover an empty selection, missing grouping fields, and standardized date and time fields. In the integrated application, chart values and totals must agree with the database-backed selection used to populate the map.
+#### Defining the selected area
 
-The standalone area and frequency functions are available under [[task:#17]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/17), [[task:#18]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/18). Integration must map `incident_date` and `incident_time` to the analysis interface or update that interface explicitly. Totals and chart presentation follow in [[task:#19]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/19), [[task:#20]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/20). Reporting timezone, treatment of incomplete date/time values and canceled calls, chart forms, and the performance test dataset and target remain open.
+The current Leaflet page filters by source city and reported type, groups the matching records at their mapped locations and shows both a record count and a location count. The three-city snapshot contains 370 records. Of these, 353 have mapped positions at 310 locations. The remaining 17 have no mapped position, so a radius search cannot determine whether they fall inside the circle. Coverage also varies by source. Fullerton contributes 96 calls for service, of which 88 have mapped positions. Even a circle covering every mapped Fullerton call would tell the user nothing about the locations of the other eight. The [prototype setup and coverage report](../prototype/README.md) gives the corresponding figures for each city.
+
+The [area filter](../prototype/area_filter.py) accepts a center in decimal degrees and a radius in miles. It computes great-circle distance with the Haversine formula and includes a record when the distance is less than or equal to the radius. A zero-mile radius can therefore select multiple records if their stored coordinates coincide with the center. Records with unusable coordinates are skipped. An invalid center or a negative radius raises an error, which lets the application distinguish an invalid request from a valid search with zero matches. For approximate block locations, membership in the circle describes the position assigned to the record. A call near the boundary may have occurred on another part of the block. [[task:#17]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/17)
+
+#### Counting records by type and time
+
+The [frequency module](../prototype/crime_frequency.py) accepts the selected records and returns a total plus counts by type, calendar date and hour of day. Each record contributes once to the total. A missing type leaves that record out of the category counts. When a valid date is supplied with an unusable time, the date still contributes to its day, and the hour remains unknown. Two calls at 09:15 on Monday and 09:05 on Tuesday contribute to different dates and the same 09:00 hour bucket. The hour distribution answers when during the day records tend to appear in this sample. Comparing cities also requires attention to the reporting periods and to whether the source describes a call for service or a reported incident. [[task:#18]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/18)
+
+The map API returns the SQLite fields `incident_date` and `incident_time`. The frequency module reads each component independently. In the saved three-city map snapshot, all 353 mapped records contributed to the daily counts, while 107 had usable times and contributed to the hourly distribution. An hour with few records must therefore be interpreted in light of missing times. A Flask integration test retrieves records from a temporary SQLite database, applies a radius and checks the selected total, type, date and hour. The team still needs to decide how to compare sources with different reporting timezones and whether particular analyses should exclude canceled calls.
+
+#### Verifying the summary and chart
+
+The [existing frequency tests](../prototype/test_crime_frequency.py) supply a small example that a reviewer can check by hand. In a two-mile search centered at 33.84, −117.91, three synthetic records fall inside the circle and a fourth, a burglary, falls outside. The expected result is three records, comprising two thefts and one assault. Two records fall on October 19 and one on October 20. The hour counts are two at 09:00 and one at 21:00. Two of the selected records share coordinates. An implementation that counts only distinct locations would report two and fail this example. Separate [area-filter tests](../prototype/test_area_filter.py) exercise the boundary, a zero radius, invalid input and missing coordinates.
+
+For the planned browser check, a reviewer will start with a known selection, open the grouped markers and compare the source records in their popups with the displayed total and category counts. Changing the city, type or radius should update the markers, summary and chart together. An empty selection should clear the previous chart and report zero matching records. A selection containing records with missing types should retain them in the total and explain the difference between the total and the sum of the category bars. The Flask page now uses the map center and a radius in miles to select the records shown in its grouped markers and frequency table. The table includes records with missing types in an unclassified row. The [selected-area statistics guide](../docs/crime-statistics-visualization.md) gives the steps to reproduce the selection and its SQLite acceptance checks. A horizontal bar beside each category count shows its share of the selected records. The full scale represents the selected total, including unclassified records. Applying a new area or filter recalculates the scale. The chart regression checks the displayed numbers and bar values using SQLite selections with known record IDs. A measurable response-time target remains open. [[task:#19]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/19), [[task:#20]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/20)
 
 ### Goal 3 requirements and planned activities
 
@@ -247,7 +348,7 @@ For Goal 1, [the normalizer](../prototype/normalize.py) converts the bundled Cos
 
 For Goal 2, [the area filter](../prototype/area_filter.py) selects records by Haversine distance in miles. Its tests cover inside, outside, and boundary points, zero radius, and invalid coordinates. [The frequency module](../prototype/crime_frequency.py) returns a total and groups by type, date, and hour of day. Its tests compare counts with expected values and confirm that missing grouping values do not remove records from the total. These tests verify the module behavior on fixtures. Comparing charts and totals with the same database-backed map selection remains an integration check.
 
-For Goal 3, [the Flask app](../prototype/app.py) serves the Leaflet page at `/` and reads SQLite in read-only mode through `/api/incidents`. The endpoint returns records with valid coordinates. The page groups them into markers and shows the associated calls when a marker is selected. [PR #84](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/pull/84) records a fresh-clone check in which the loader verified 19 records, the map showed 13 mapped locations, both routes returned HTTP 200, and all 51 existing tests passed. These checks cover loading and display for the bundled sample. Automated route and browser checks for combined filters, radius boundaries, empty results, and synchronized summaries remain to be implemented.
+For Goal 3, [the Flask app](../prototype/app.py) serves the Leaflet page at `/` and reads SQLite in read-only mode through `/api/incidents`. The endpoint returns records with valid coordinates. The page groups them into markers and shows the associated calls when a marker is selected. [PR #84](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/pull/84) records a fresh-clone check in which the loader verified 19 records, the map showed 13 mapped locations, both routes returned HTTP 200, and all 51 existing tests passed. These checks cover loading and display for the bundled sample. Flask route tests now cover the map page, expected incident responses, exclusion of records without coordinates, empty database results, and an unavailable database response under [[task:#93]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/93). Automated browser checks and integrated checks for combined filters, radius boundaries, and synchronized summaries remain outstanding.
 
 ### Design decisions and unresolved interfaces
 
@@ -262,9 +363,11 @@ Interactive mapping library: Leaflet was selected to display crime incidents on 
 
 Frontend architecture: The initial interface uses HTML, CSS, and JavaScript with Flask templates rather than a separate frontend framework such as React. A component-based framework could help organize a larger interface with more complex state management and reusable components. However, it would introduce additional dependencies, build tools, and integration work. The current approach allows Leaflet to be integrated directly into the application while keeping the initial implementation relatively simple. A frontend framework may be reconsidered if the interface grows significantly in complexity.
 
-Search parameters and errors, the storage-to-analysis adapter, and chart layout still require design. The next integrated acceptance check will compare matching map records and summaries from the same search. The §4 draft was tracked in [[task:#60]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/60), and the §3 approach in [[task:#65]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/65).
+Search parameters, error presentation and chart layout still require design. The next integrated acceptance check will compare matching map records and summaries from the same search. The §4 draft was tracked in [[task:#60]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/60), and the §3 approach in [[task:#65]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/65).
 
 The team repository and earlier proposal sections are documented in [[task:#42]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/42), [[task:#49]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/49), [[task:#51]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/51), [[task:#53]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/53), [[task:#58]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/58). The separate Sprint 1 retrospective is tracked in [[task:#62]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/62).
+
+Flask route tests use a temporary SQLite database created from the project schema. They verify that the map route serves the expected HTML page and that the incidents API returns the expected records, excludes records without coordinates, returns an empty list for an empty database, and reports an unavailable database with HTTP 503. These tests verify server responses; browser JavaScript interactions require separate testing. [[task:#93]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/93)
 
 ## 5. Project Outcomes
 
@@ -276,7 +379,7 @@ The team repository and earlier proposal sections are documented in [[task:#42]]
 > however small, running when this proposal is submitted). Briefly describe
 > what your v0 demonstrates and how to run it.
 
-The project will deliver source code, setup instructions, a documented data format, and a local web application for exploring reported incidents. The final demonstration will show users selecting a location, applying filters, and comparing map markers with summaries of the same records. The current browser demo displays historical calls for service from the bundled SQLite snapshot. The setup guide linked in §4 explains how to build the database and run the demo. The remaining integration work covers radius selection, combined filters, and summaries.
+The project will deliver source code, setup instructions, a documented data format, and a local web application for exploring reported incidents. The final demonstration will show users selecting a location, applying filters, and comparing map markers with summaries of the same records. The current browser demo displays historical calls for service from the bundled SQLite snapshot. The setup guide linked in §4 explains how to build the database and run the demo. The Flask map can now display total and per-type record counts for a circular area with city and type filters. Date/time controls and charts remain planned.
 
 ## 6. Project Timeline
 
@@ -297,6 +400,8 @@ For CPSC 491, the implementation sequence begins with source approval and a veri
 > fully responsible for the correctness of all AI-assisted work, including
 > the prototype code.
 
+For task #19, ChatGPT drafted the area-summary code, regression tests and related text, and ran the SQLite/Flask checks. Human review of the interface remains pending.
+
 For this Sprint 2 draft, ChatGPT (OpenAI) drafted substantially all new text in §3 and the revised portions of §4, both Mermaid diagrams, and their static figure exports (approximately 100% AI-assisted initial drafting of these changes). It compared claims against `develop`, Goal 1 source/format documentation, issue requirements, and prototype code, and ran repository checks and existing tests as recorded in the pull request. This is automated verification, not human authorship or approval. Mike and an independent teammate must verify the content, rewrite proposal prose in their own words as required by the course, and take responsibility before submission. This disclosure covers this change only; the team must complete disclosure of other proposal and prototype contributions separately.
 
 For the November 9 checklist follow-up, ChatGPT drafted the additions to §2 and the revised §4 prose and removed the printable scaffolding from §§5–6. The initial wording of these changes is approximately 100% AI-assisted. The design figures are existing team artifacts. The team must review the claims and revise the prose in its own words before submission.
@@ -304,6 +409,15 @@ For the November 9 checklist follow-up, ChatGPT drafted the additions to §2 and
 After PR #84, ChatGPT drafted the proposal updates describing the runnable prototype and comparing the existing tests with the acceptance criteria. The new prose is AI-assisted and should be reviewed and revised by the team before submission.
 
 For the design decisions update under task #89, ChatGPT assisted with the initial drafting of comparisons between SQLite and server-based databases, Flask and alternative backend frameworks, Leaflet and alternative mapping libraries, and the current frontend approach and React. The initial wording was AI-assisted and reviewed for consistency with the project's selected technologies.
+
+For the Goal 1 documentation expansion under task #95, ChatGPT helped draft the initial additions describing source evaluation, the standardized format, normalization, SQLite storage, retrieval, verification, and unresolved requirements
+
+For the Goal 2 Preview writing task (#101), ChatGPT drafted the revised Goal 2 subsection and this disclosure (approximately 100% of this change’s initial wording). It compared the draft with the area and frequency modules, their synthetic tests, the map API and the saved coverage counts. It ran the two module test suites. The proposed browser checks remain future work. Mike’s own revision and a teammate’s review are pending.
+
+For task #18, ChatGPT drafted the standardized date/time support, regression tests and associated documentation changes. It ran the focused tests and compared the results with SQL counts for the saved map snapshot. These changes cover frequency computation; the planned browser summaries and charts have separate acceptance checks.
+
+For Preview task #105, ChatGPT (OpenAI) drafted the new wording of §§1, 1.1 and 1.2 and the accompanying disclosure and reference entry (approximately 100% of their initial wording). It checked the comparison against the cited sources and project import notes, and counted records, locations, dates and usable times in the saved map export. The initial draft still requires the authors’ own revision and independent review before submission.
+
 ## 8. References
 
 - [1] City of Costa Mesa, “PoliceIncidents (MapServer),” ArcGIS REST Services Directory.
@@ -314,10 +428,14 @@ Accessed: October 20, 2026.
 https://www2.cityoffullerton.com/webdata/apps/cfs/
 Accessed: October 20, 2026.
 
-- [3] LexisNexis Risk Solutions, “Community Crime Map.”
-https://risk.lexisnexis.com/products/community-crime-map
-Accessed: October 20, 2026.
+- [3] Anaheim Police Department, “Community Crime Map.”
+https://pd.anaheim.net/280/Community-Crime-Map
+Accessed: November 28, 2026.
 
 - [4] LexisNexis Risk Solutions, “Crime Analytics and Mapping.”
 https://risk.lexisnexis.com/law-enforcement-and-public-safety/crime-analytics-and-mapping
 Accessed: October 20, 2026.
+
+- [5] Anaheim Crime, “Anaheim crime records,” independent public data site.
+https://anaheimcrime.com/
+Accessed: November 28, 2026.
