@@ -84,7 +84,7 @@ Crime Busters brings together three public samples from Orange County, Californi
 
 The current Flask application reads the standardized records from SQLite and displays the records with coordinates on a Leaflet map. A reader can filter by city and category, then open a marker to inspect the records at that location. Some points represent a reported block or intersection. Seventeen records have no usable coordinates and stay in the database, where they remain available for checks on the import. Both details affect the library example. A point near the edge of a search circle may represent an approximate location, and a record without a point cannot be placed inside or outside the circle.
 
-The proposed extension lets a reader choose the center and radius, narrow the selection by category and time, and see how many records meet those conditions. The same selection should supply the map, the total, and the breakdowns. The team can test that claim on a small set of records with known locations and times before interpreting a result from a city sample. The sections below explain what existing tools offer a reader and which three problems the project will evaluate. [[task:#105]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/105)
+On the Flask page a reader can choose the center and radius, narrow the selection by city and category, and see how many records meet those conditions. A time-of-day control is planned. The same selection should supply the map, the total, and the breakdowns. The team can test that claim on a small set of records with known locations and times before interpreting a result from a city sample. The sections below explain what existing tools offer a reader and which three problems the project will evaluate. [[task:#105]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/105)
 
 ### 1.1 Related Work
 
@@ -93,6 +93,15 @@ The proposed extension lets a reader choose the center and radius, narrow the se
 **Anaheim Crime.** The independent Anaheim Crime site lets a reader filter incident records, see category totals, and inspect the published location of an individual case [5]. Its snapshot also illustrates the limits of those views. The site identifies the dates its incident feed covers and explains that usable coordinates are absent for these records. The team imported its September incident records separately from the annual statistics presented on the site. Adding an annual total to individual cases would mix two units of observation and distort every subsequent count. The prototype uses documented approximate locations where a match is available and retains the reported location for inspection. The [map coverage notes](../docs/multi-city-map.md) describe which records could be placed. The team obtained the sample through the independent site and has yet to verify it against the upstream city records.
 
 **LexisNexis Community Crime Map.** LexisNexis describes a public service that lets residents browse agency-supplied records on a map or in a grid and subscribe to neighborhood activity reports [4]. Anaheim Police directs residents to this platform and describes a search by radius around a home, school or office, with filters for date and incident type [3]. A resident could already use that search for the library example. The neighborhood report addresses a recurring need that a saved class snapshot cannot meet. Our project draws on the connection between a geographic view and its underlying records. For the library question, our contribution is a reproducible answer for a specified input. A reviewer can load the same saved records, choose a known center and distance, identify the expected record IDs, and check whether the marker details and frequency totals account for those IDs. This also gives the reviewer a way to explain a discrepancy, such as two records sharing one point or a dated record having no published hour.
+
+The four tools answer different parts of the library search. The Census Geocoder estimates a point along a matched address range [6]. A point derived from a reported block therefore carries uncertainty at the edge of a small search circle.
+
+| Tool or source | Strength for this question | Limitation for interpreting a count |
+|---|---|---|
+| Costa Mesa Police Incidents [1] | The layer identifies the dispatch category and reporting window. | The saved burglary layer cannot answer questions about categories outside it. |
+| Fullerton Calls for Service [2] | A call ID and timestamp let us identify repeated listings of the same call. | A block or intersection gives an approximate location. A dispatch label alone cannot establish an offense. |
+| Anaheim Crime [5] | Case identifiers and published sample dates make a category total reproducible. | The saved cases lack coordinates and times of day. Only cases with a documented location match can enter a radius count. |
+| Community Crime Map [3], [4] | A resident can search around an address, set filters and subscribe to updates. | Repeating a query against a changing feed can return different records. Testing a specific count requires a dated input. |
 
 ### 1.2 Problem Statements
 
@@ -147,7 +156,7 @@ Users need a way to focus on an area that matters to them and then inspect indiv
 
 The proposed strategy is to build a traceable data-to-map workflow in small, testable increments. For Goal 1, the team will evaluate a public source, validate its fields and limitations, convert records into a consistent format, and verify storage and retrieval. A reviewed local dataset will make demonstrations repeatable while keeping source identity, missing values, and location precision visible. Calls for service will retain that label rather than being presented as confirmed crimes. Source adoption and reuse terms remain open; §4 links the current evaluation and format specification.
 
-For Goal 2, the application will select records within a user-defined area and summarize their frequencies by category, date, and time. These descriptive summaries will help users explore possible patterns in the available records. They will not establish causation or predict individual crimes. The existing area-filtering and frequency modules provide a starting point; connecting them to standardized records, storage, and the interface remains planned work.
+For Goal 2, the application will select records within a user-defined area and summarize their frequencies by category, date, and time. These descriptive summaries will help users explore possible patterns in the available records. They will not establish causation or predict individual crimes. The Flask application already uses the area and frequency modules to select stored records and return type counts for a circular search. Date and time controls are a remaining interface task.
 
 For Goal 3, users will explore mapped records, inspect incident details, and narrow results using location, category, date/time, and radius controls. Map results and summaries should use the same selected records so that the two views agree. The team will first connect a small verified dataset to the map, then add and test the remaining interactions incrementally. The implementation stack and component boundaries are detailed in §4.
 
@@ -346,9 +355,9 @@ The initial Flask and Leaflet demo serves the map and retrieves SQLite records. 
 
 For Goal 1, [the normalizer](../prototype/normalize.py) converts the bundled Costa Mesa layer 57 snapshot into standardized JSON. Its tests check missing and invalid values, leading-zero identifiers, and duplicate handling against the exchange format. [The schema](../prototype/schema.sql) and [loader](../prototype/load_db.py) store records and their quality flags in SQLite. Loader tests check stored counts and retrieved values, verify that a repeat load leaves the database unchanged, and detect conflicting records or changes to stored data.
 
-For Goal 2, [the area filter](../prototype/area_filter.py) selects records by Haversine distance in miles. Its tests cover inside, outside, and boundary points, zero radius, and invalid coordinates. [The frequency module](../prototype/crime_frequency.py) returns a total and groups by type, date, and hour of day. Its tests compare counts with expected values and confirm that missing grouping values do not remove records from the total. These tests verify the module behavior on fixtures. Comparing charts and totals with the same database-backed map selection remains an integration check.
+For Goal 2, [the area filter](../prototype/area_filter.py) selects records by Haversine distance in miles. Its tests cover inside, outside, and boundary points, zero radius, and invalid coordinates. [The frequency module](../prototype/crime_frequency.py) returns a total and groups by type, date, and hour of day. Its tests compare counts with expected values and confirm that missing grouping values do not remove records from the total. On the Flask page, applying a radius sends the map center, radius in miles and active city and type filters to `/api/map-incidents`. The response supplies both the records displayed by the map and the category counts displayed below it. A SQLite route test places two calls at the same point, one without a category. A zero-mile search includes both calls, while a two-mile search also includes a third record. This checks that the summary counts records at a shared location and keeps unclassified calls in its total. See [[task:#19]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/19) and the [selection checks](../docs/crime-statistics-visualization.md).
 
-For Goal 3, [the Flask app](../prototype/app.py) serves the Leaflet page at `/` and reads SQLite in read-only mode through `/api/incidents`. The endpoint returns records with valid coordinates. The page groups them into markers and shows the associated calls when a marker is selected. [PR #84](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/pull/84) records a fresh-clone check in which the loader verified 19 records, the map showed 13 mapped locations, both routes returned HTTP 200, and all 51 existing tests passed. These checks cover loading and display for the bundled sample. Flask route tests now cover the map page, expected incident responses, exclusion of records without coordinates, empty database results, and an unavailable database response under [[task:#93]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/93). Automated browser checks and integrated checks for combined filters, radius boundaries, and synchronized summaries remain outstanding.
+For Goal 3, [the Flask app](../prototype/app.py) serves the Leaflet page at `/` and reads SQLite in read-only mode through `/api/incidents`. The endpoint returns records with valid coordinates. The page groups them into markers and shows the associated calls when a marker is selected. [PR #84](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/pull/84) records a fresh-clone check in which the loader verified 19 records, the map showed 13 mapped locations, both routes returned HTTP 200, and all 51 existing tests passed. These checks cover loading and display for the bundled sample. Flask route tests now cover the map page, expected incident responses, exclusion of records without coordinates, empty database results, and an unavailable database response under [[task:#93]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/93). The route tests also exercise the radius together with city and type filters. Browser verification of all Goal 3 acceptance criteria, including date and time controls, remains outstanding.
 
 ### Design decisions and unresolved interfaces
 
@@ -371,52 +380,45 @@ Flask route tests use a temporary SQLite database created from the project schem
 
 ## 5. Project Outcomes
 
-> Describe the outcomes or deliverables, e.g., final project report, user
-> manuals, source code, data or database files, etc.
->
-> Note: the deliverables always include the team GitHub repository, which
-> must already contain prototype v0 (a thin end-to-end proof-of-concept,
-> however small, running when this proposal is submitted). Briefly describe
-> what your v0 demonstrates and how to run it.
+The repository includes the public source samples, normalization and database-building scripts, the Flask application, and the tests used to check it. The saved samples contain 370 records from Costa Mesa, Fullerton and Anaheim. Of those, 353 can be mapped at 310 distinct city/coordinate locations. The other 17 remain in SQLite with their source information. The [coverage notes](../docs/multi-city-map.md) identify where the project obtained or estimated coordinates and which records remain unresolved.
 
-The project will deliver source code, setup instructions, a documented data format, and a local web application for exploring reported incidents. The final demonstration will show users selecting a location, applying filters, and comparing map markers with summaries of the same records. The current browser demo displays historical calls for service from the bundled SQLite snapshot. The setup guide linked in §4 explains how to build the database and run the demo. The Flask map can now display total and per-type record counts for a circular area with city and type filters. Date/time controls and charts remain planned.
+To reproduce the demonstration on macOS or Linux, start in a fresh clone with Python 3 installed. The build creates a local SQLite database from the saved inputs. Run the build once for that clone.
+
+```sh
+cd prototype
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python build_map_db.py
+python -m flask --app app run --port 5051
+```
+
+Open `http://127.0.0.1:5051`, pan to a mapped location, enter a radius in miles, and choose **Analyze around map center**. Change the city or reported type and compare the category counts with the total and the records in the marker popups. Two records on one block can contribute two observations to the table and one point to the map. **Clear area** restores the city and type selection across the map. Leaflet and the basemap need internet access for this demonstration. The [prototype guide](../prototype/README.md) also explains how to serve the standalone marker snapshot.
 
 ## 6. Project Timeline
 
-> Identifies tasks (project objectives) to be performed, milestones to be
-> met, and the estimated number of hours for each task.
+The proposed CPSC 491 sequence begins with approval of the input snapshots and a reproducible import into SQLite. A working browser map provides the integration point for selection, filtering and summaries. A fresh-clone run and a review of the acceptance tests finish the sequence. The Goal 2 schedule below estimates Mike's work to validate and extend the CPSC 490 prototype during spring 2027. These dates are planning targets and the hours are estimates for one contributor. The owners of Goals 1 and 3 still need to confirm their schedules and the data and interface handoffs.
 
-For CPSC 491, the implementation sequence begins with source approval and a verified import into SQLite. The next milestone is a working browser map backed by stored records. Combined filters, radius search, and summaries follow, then end-to-end acceptance testing and setup verification. This sequence assumes access to an approved source and a development machine that can run the local stack. Spring dates and estimated hours are pending team planning.
+| Spring 2027 target | Objective and task | Estimated hours | Evidence at the milestone |
+|---|---|---:|---|
+| Jan 25–Feb 5 | 2.1 · Selected-area membership, [[task:#17]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/17) | 6 | Record the expected IDs for a frozen sample with inside, boundary, outside and shared-location cases. Compare the returned IDs with that list. |
+| Feb 8–19 | 2.1 · Frequency calculation, [[task:#18]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/18) | 8 | Reconcile totals by type, date and hour with independent SQL queries. Account separately for missing fields. |
+| Feb 22–Mar 5 | 2.2 · Summary integration, [[task:#19]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/19) | 8 | For two saved selections, match the map record IDs, total and category counts. Include an empty selection. |
+| Mar 8–19 | 2.2 · Chart and interaction checks, [[task:#20]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/20) | 10 | Change the area and filters in the browser. Verify each displayed count, the chart scale and the empty state, then repeat the demonstration from a fresh checkout. |
+
+The estimate totals 32 hours, with 14 for Objective 2.1 and 18 for Objective 2.2. It assumes the team can retain a fixed set of test records and reuse the current SQLite and Flask interfaces. If a source snapshot changes, preserve the original fixture to distinguish an input change from a calculation error. If the map interface changes before integration, verify the expected records and counts at the API first, then repeat the browser checks after the new controls are available. These planning assumptions and acceptance checks are tracked under [[task:#107]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/107).
 
 ## 7. AI Usage
 
-> Per the course AI policy (see the syllabus, Use of AI Tools), disclose the
-> AI tools used in preparing this proposal and the prototype: which tools,
-> for what tasks (e.g., code generation, test writing, debugging,
-> diagramming), and approximately what fraction of each artifact was
-> AI-assisted.
->
-> Reminder: the prose of this proposal must be your own writing. You remain
-> fully responsible for the correctness of all AI-assisted work, including
-> the prototype code.
+The estimates below describe the portion of the named artifact's **initial draft** assisted by ChatGPT (OpenAI). They apply to the changes identified in each row. We do not have a measured percentage for the whole repository or for subsequent human revisions.
 
-For task #19, ChatGPT drafted the area-summary code, regression tests and related text, and ran the SQLite/Flask checks. Human review of the interface remains pending.
+| Artifact | Assistance recorded | How the result was checked |
+|---|---|---|
+| Proposal prose | The earlier disclosures estimate approximately 100% AI-assisted initial wording for the named §2–§4 drafting changes, the Goal 2 expansion (#101) and the introduction revision (#105). ChatGPT drafted approximately 100% of the new wording under #107, including the proposed hours. It also helped draft the runnable-prototype description, design comparisons (#89), and Goal 1 expansion (#95). Their exact fractions were not recorded. | Claims were compared with the source notes, saved map export, implementation and related PRs. The §6 hours are planning estimates. Mike and the other owners must confirm their respective commitments. |
+| Design figures | Both Mermaid diagrams in the Sprint 2 design change and their initial static exports were AI-assisted (approximately 100% of that initial figure set). | The repository harness checks the diagram files and links. The Word export requires a separate visual check of the rendered figures. |
+| Goal 2 code and tests | ChatGPT drafted the date/time changes and regression tests for #18 and the selected-area summary changes and regression tests for #19. The PR disclosures document assistance for both changes. ChatGPT also drafted the initial chart code, tests and documentation proposed in [PR #109](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/pull/109) (approximately 100% of that change). An exact percentage of the full prototype was not recorded. | The chart PR’s CI ran its three browser checks using SQLite fixture responses and an offline Leaflet stand-in. Tests compare known SQLite fixture records with expected counts, including repeated locations, missing categories and empty selections. The date/time change was also compared with counts from the saved snapshot. |
 
-For this Sprint 2 draft, ChatGPT (OpenAI) drafted substantially all new text in §3 and the revised portions of §4, both Mermaid diagrams, and their static figure exports (approximately 100% AI-assisted initial drafting of these changes). It compared claims against `develop`, Goal 1 source/format documentation, issue requirements, and prototype code, and ran repository checks and existing tests as recorded in the pull request. This is automated verification, not human authorship or approval. Mike and an independent teammate must verify the content, rewrite proposal prose in their own words as required by the course, and take responsibility before submission. This disclosure covers this change only; the team must complete disclosure of other proposal and prototype contributions separately.
-
-For the November 9 checklist follow-up, ChatGPT drafted the additions to §2 and the revised §4 prose and removed the printable scaffolding from §§5–6. The initial wording of these changes is approximately 100% AI-assisted. The design figures are existing team artifacts. The team must review the claims and revise the prose in its own words before submission.
-
-After PR #84, ChatGPT drafted the proposal updates describing the runnable prototype and comparing the existing tests with the acceptance criteria. The new prose is AI-assisted and should be reviewed and revised by the team before submission.
-
-For the design decisions update under task #89, ChatGPT assisted with the initial drafting of comparisons between SQLite and server-based databases, Flask and alternative backend frameworks, Leaflet and alternative mapping libraries, and the current frontend approach and React. The initial wording was AI-assisted and reviewed for consistency with the project's selected technologies.
-
-For the Goal 1 documentation expansion under task #95, ChatGPT helped draft the initial additions describing source evaluation, the standardized format, normalization, SQLite storage, retrieval, verification, and unresolved requirements
-
-For the Goal 2 Preview writing task (#101), ChatGPT drafted the revised Goal 2 subsection and this disclosure (approximately 100% of this change’s initial wording). It compared the draft with the area and frequency modules, their synthetic tests, the map API and the saved coverage counts. It ran the two module test suites. The proposed browser checks remain future work. Mike’s own revision and a teammate’s review are pending.
-
-For task #18, ChatGPT drafted the standardized date/time support, regression tests and associated documentation changes. It ran the focused tests and compared the results with SQL counts for the saved map snapshot. These changes cover frequency computation; the planned browser summaries and charts have separate acceptance checks.
-
-For Preview task #105, ChatGPT (OpenAI) drafted the new wording of §§1, 1.1 and 1.2 and the accompanying disclosure and reference entry (approximately 100% of their initial wording). It checked the comparison against the cited sources and project import notes, and counted records, locations, dates and usable times in the saved map export. The initial draft still requires the authors’ own revision and independent review before submission.
+Alex approved the Goal 2 writing, frequency calculation, area statistics and introduction changes in [PR #102](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/pull/102), [PR #103](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/pull/103), [PR #104](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/pull/104) and [PR #106](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/pull/106). All four passed CI. These records establish which changes were reviewed and tested. The authors remain responsible for reviewing the final prose in their own words and checking the team-wide disclosure against their contributions before submission.
 
 ## 8. References
 
@@ -439,3 +441,7 @@ Accessed: October 20, 2026.
 - [5] Anaheim Crime, “Anaheim crime records,” independent public data site.
 https://anaheimcrime.com/
 Accessed: November 28, 2026.
+
+- [6] U.S. Census Bureau, “Geocoding Services API,” description of address-range matching.
+https://geocoding.geo.census.gov/geocoder/Geocoding_Services_API.html
+Accessed: November 29, 2026.
