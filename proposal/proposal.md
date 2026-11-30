@@ -405,9 +405,9 @@ Goal 1 focuses on collecting, standardizing, and storing public crime data for u
 
 | Spring 2027 target | Objective and task | Estimated hours | Evidence at the milestone |
 |---|---|---:|---|
-| Jan 25–Feb 5       | 1.1 — Review and verify public crime datasets ([story:#4](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/4)) |               6 | Confirm source availability, supported fields, coverage periods, and data limitations.                                 |
-| Feb 8–19           | 1.2 — Validate and normalize crime records ([story:#5](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/5))    |              10 | Test field standardization, missing-value handling, duplicate detection, and consistency across multiple datasets.     |
-| Feb 22–Mar 5       | 1.3 — Verify SQLite storage and retrieval ([story:#28](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/28))   |              10 | Confirm correct database imports, record counts, query results, and handling of invalid records using automated tests. |
+| Jan 25–Feb 5       | 1.1 — Review and verify public crime datasets |               6 | Confirm source availability, supported fields, coverage periods, and data limitations.                                 |
+| Feb 8–19           | 1.2 — Validate and normalize crime records    |              10 | Test field standardization, missing-value handling, duplicate detection, and consistency across multiple datasets.     |
+| Feb 22–Mar 5       | 1.3 — Verify SQLite storage and retrieval   |              10 | Confirm correct database imports, record counts, query results, and handling of invalid records using automated tests. |
 
 The estimated effort for Goal 1 is **26 hours**, consisting of 6 hours for Objective 1.1, 10 hours for Objective 1.2, and 10 hours for Objective 1.3.
 
@@ -429,9 +429,9 @@ Goal 3 focuses on completing and testing the interactive crime map so users can 
 
 | Spring 2027 target | Objective and task | Estimated hours | Evidence at the milestone |
 |---|---|---:|---|
-| Jan 25–Feb 12      | 3.1 — Interactive map markers and incident details ([story:#13](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/13)) |              10 | Verify that markers display the correct incident information, selecting a marker opens its details, and multiple incidents at the same location are handled correctly. |
-| Feb 15–Mar 5       | 3.2 — Search and combined filters ([story:#21](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/21))                  |              16 | Test city, crime type, date, and time filters individually and in combination. Verify that the displayed markers match the expected database results.                  |
-| Mar 8–19           | 3.3 — Custom radius selection ([story:#22](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/22))                      |              12 | Test incidents inside, outside, and on a selected radius boundary. Confirm that map markers and crime summaries use the same selected records.                         |
+| Jan 25–Feb 12      | 3.1 — Interactive map markers and incident details |              10 | Verify that markers display the correct incident information, selecting a marker opens its details, and multiple incidents at the same location are handled correctly. |
+| Feb 15–Mar 5       | 3.2 — Search and combined filters                  |              16 | Test city, crime type, date, and time filters individually and in combination. Verify that the displayed markers match the expected database results.                  |
+| Mar 8–19           | 3.3 — Custom radius selection                      |              12 | Test incidents inside, outside, and on a selected radius boundary. Confirm that map markers and crime summaries use the same selected records.                         |
 
 The estimated effort for Goal 3 is **38 hours**, consisting of 10 hours for Objective 3.1, 16 hours for Objective 3.2, and 12 hours for Objective 3.3.
 
