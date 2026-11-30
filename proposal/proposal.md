@@ -397,7 +397,22 @@ Open `http://127.0.0.1:5051`, pan to a mapped location, enter a radius in miles,
 
 ## 6. Project Timeline
 
-The proposed CPSC 491 sequence begins with approval of the input snapshots and a reproducible import into SQLite. A working browser map provides the integration point for selection, filtering and summaries. A fresh-clone run and a review of the acceptance tests finish the sequence. The Goal 2 schedule below estimates Mike's work to validate and extend the CPSC 490 prototype during spring 2027. These dates are planning targets and the hours are estimates for one contributor. The owners of Goals 1 and 3 still need to confirm their schedules and the data and interface handoffs.
+The proposed CPSC 491 sequence begins with approval of the input snapshots and a reproducible import into SQLite. A working browser map provides the integration point for selection, filtering and summaries. A fresh-clone run and a review of the acceptance tests finish the sequence.
+
+### Goal 1: Crime Data Collection and Database
+
+Goal 1 focuses on collecting, standardizing, and storing public crime data for use by the interactive map and crime pattern analysis features. During CPSC 491, the team plans to verify existing data sources, improve normalization and validation, and ensure that the SQLite database correctly stores and retrieves standardized crime records.
+
+| Spring 2027 target | Objective and task | Estimated hours | Evidence at the milestone |
+|---|---|---:|---|
+| Jan 25–Feb 5       | 1.1 — Review and verify public crime datasets ([story:#4](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/4)) |               6 | Confirm source availability, supported fields, coverage periods, and data limitations.                                 |
+| Feb 8–19           | 1.2 — Validate and normalize crime records ([story:#5](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/5))    |              10 | Test field standardization, missing-value handling, duplicate detection, and consistency across multiple datasets.     |
+| Feb 22–Mar 5       | 1.3 — Verify SQLite storage and retrieval ([story:#28](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/28))   |              10 | Confirm correct database imports, record counts, query results, and handling of invalid records using automated tests. |
+
+The estimated effort for Goal 1 is **26 hours**, consisting of 6 hours for Objective 1.1, 10 hours for Objective 1.2, and 10 hours for Objective 1.3.
+
+### Goal 2: Crime Pattern Analysis
+ The Goal 2 schedule below estimates Mike's work to validate and extend the CPSC 490 prototype during spring 2027. These dates are planning targets and the hours are estimates for one contributor. The owners of Goals 1 and 3 still need to confirm their schedules and the data and interface handoffs.
 
 | Spring 2027 target | Objective and task | Estimated hours | Evidence at the milestone |
 |---|---|---:|---|
@@ -407,6 +422,18 @@ The proposed CPSC 491 sequence begins with approval of the input snapshots and a
 | Mar 8–19 | 2.2 · Chart and interaction checks, [[task:#20]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/20) | 10 | Change the area and filters in the browser. Verify each displayed count, the chart scale and the empty state, then repeat the demonstration from a fresh checkout. |
 
 The estimate totals 32 hours, with 14 for Objective 2.1 and 18 for Objective 2.2. It assumes the team can retain a fixed set of test records and reuse the current SQLite and Flask interfaces. If a source snapshot changes, preserve the original fixture to distinguish an input change from a calculation error. If the map interface changes before integration, verify the expected records and counts at the API first, then repeat the browser checks after the new controls are available. These planning assumptions and acceptance checks are tracked under [[task:#107]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/107).
+
+### Goal 3: Interactive Crime Map
+
+Goal 3 focuses on completing and testing the interactive crime map so users can accurately search, filter, and inspect crime incidents. During CPSC 491, the team plans to improve marker interactions, implement and verify combined filters, and ensure that radius-based searches return accurate incident records.
+
+| Spring 2027 target | Objective and task | Estimated hours | Evidence at the milestone |
+|---|---|---:|---|
+| Jan 25–Feb 12      | 3.1 — Interactive map markers and incident details ([story:#13](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/13)) |              10 | Verify that markers display the correct incident information, selecting a marker opens its details, and multiple incidents at the same location are handled correctly. |
+| Feb 15–Mar 5       | 3.2 — Search and combined filters ([story:#21](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/21))                  |              16 | Test city, crime type, date, and time filters individually and in combination. Verify that the displayed markers match the expected database results.                  |
+| Mar 8–19           | 3.3 — Custom radius selection ([story:#22](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/22))                      |              12 | Test incidents inside, outside, and on a selected radius boundary. Confirm that map markers and crime summaries use the same selected records.                         |
+
+The estimated effort for Goal 3 is **38 hours**, consisting of 10 hours for Objective 3.1, 16 hours for Objective 3.2, and 12 hours for Objective 3.3.
 
 ## 7. AI Usage
 
