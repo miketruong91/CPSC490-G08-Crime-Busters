@@ -412,7 +412,7 @@ Goal 1 focuses on collecting, standardizing, and storing public crime data for u
 The estimated effort for Goal 1 is **26 hours**, consisting of 6 hours for Objective 1.1, 10 hours for Objective 1.2, and 10 hours for Objective 1.3.
 
 ### Goal 2: Crime Pattern Analysis
- The Goal 2 schedule below estimates Mike's work to validate and extend the CPSC 490 prototype during spring 2027. These dates are planning targets and the hours are estimates for one contributor. The owners of Goals 1 and 3 still need to confirm their schedules and the data and interface handoffs.
+ The Goal 2 schedule below estimates Mike's work to validate and extend the CPSC 490 prototype during spring 2027. These dates are planning targets and the hours are estimates for one contributor.
 
 | Spring 2027 target | Objective and task | Estimated hours | Evidence at the milestone |
 |---|---|---:|---|
@@ -435,6 +435,16 @@ Goal 3 focuses on completing and testing the interactive crime map so users can 
 
 The estimated effort for Goal 3 is **38 hours**, consisting of 10 hours for Objective 3.1, 16 hours for Objective 3.2, and 12 hours for Objective 3.3.
 
+### Integration Milestones and Planning Assumptions
+
+The three goals depend on a shared SQLite database and Flask application. Goal 1 provides standardized crime records, Goal 2 calculates frequency summaries using those records, and Goal 3 displays the matching incidents through the interactive Leaflet map.
+
+The first planned integration milestone is March 5, 2027, when the team expects to verify that the database, map, and initial analysis components use consistent crime records. The second milestone is March 19, 2027, when the team plans to verify that radius selection, combined filters, map markers, and frequency summaries work together correctly.
+
+Verification will include automated acceptance-criteria tests, comparisons against known sample records, and a fresh-clone demonstration. These dates and the Goal 1 and Goal 3 hour estimates remain provisional until confirmed by their respective owners. The existing Goal 2 schedule remains unchanged.
+
+Completion of the overall CPSC 491 timeline is tracked under [[task:#111]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/111).
+
 ## 7. AI Usage
 
 The estimates below describe the portion of the named artifact's **initial draft** assisted by ChatGPT (OpenAI). They apply to the changes identified in each row. We do not have a measured percentage for the whole repository or for subsequent human revisions.
@@ -446,6 +456,8 @@ The estimates below describe the portion of the named artifact's **initial draft
 | Goal 2 code and tests | ChatGPT drafted the date/time changes and regression tests for #18 and the selected-area summary changes and regression tests for #19. The PR disclosures document assistance for both changes. ChatGPT also drafted the initial chart code, tests and documentation proposed in [PR #109](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/pull/109) (approximately 100% of that change). An exact percentage of the full prototype was not recorded. | The chart PR’s CI ran its three browser checks using SQLite fixture responses and an offline Leaflet stand-in. Tests compare known SQLite fixture records with expected counts, including repeated locations, missing categories and empty selections. The date/time change was also compared with counts from the saved snapshot. |
 
 Alex approved the Goal 2 writing, frequency calculation, area statistics and introduction changes in [PR #102](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/pull/102), [PR #103](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/pull/103), [PR #104](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/pull/104) and [PR #106](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/pull/106). All four passed CI. These records establish which changes were reviewed and tested. The authors remain responsible for reviewing the final prose in their own words and checking the team-wide disclosure against their contributions before submission.
+
+ChatGPT was used in assisting with drafting the Goal 1 and Goal 3 schedules under task #111, including proposed hours, dates, milestones, and verification criteria. These estimates require confirmation by the responsible team members. [[task:#111]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/111)
 
 ## 8. References
 
