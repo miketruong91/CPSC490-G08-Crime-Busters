@@ -95,7 +95,7 @@ jobs:
           # Ask pytest, do not guess with a glob: exit code 5 means "no tests
           # collected", anything else non-zero is a real failure. A glob-based
           # check silently skipped the tests and reported success.
-          set +e; python -m pytest -q; rc=$?; set -e
+          set +e; python -m pytest -v; rc=$?; set -e
           if [ "$rc" -eq 5 ]; then
             echo "::warning::no Python tests found in prototype/ — add one before Sprint 2"
           elif [ "$rc" -ne 0 ]; then
