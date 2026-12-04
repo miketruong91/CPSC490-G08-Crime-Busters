@@ -88,6 +88,7 @@ const areaTable=document.getElementById('area-table');
 const clearArea=document.getElementById('clear-area');
 let area=null;
 let areaCircle=null;
+let areaCenterMarker=null;
 let pendingRequest=null;
 
 function showSummary(result){
@@ -155,12 +156,19 @@ function enableAreaAnalysis(){
   area={center:map.getCenter().wrap(),radius:areaRadius.valueAsNumber};
   if(areaCircle)areaCircle.remove();
   areaCircle=L.circle(area.center,{radius:area.radius*1609.344,interactive:false,fillOpacity:.05}).addTo(map);
+  if(areaCenterMarker)areaCenterMarker.remove();
+  areaCenterMarker=L.circleMarker(area.center,{
+   radius:6,color:'#172b40',weight:3,
+   fillColor:'#ffcc00',fillOpacity:1
+  }).addTo(map).bindPopup('Selected search center');
   clearArea.hidden=false;
   updateSelection();
  });
  clearArea.addEventListener('click',()=>{
   area=null;
   areaCircle.remove();areaCircle=null;
+  if(areaCenterMarker)areaCenterMarker.remove();
+  areaCenterMarker=null;
   clearArea.hidden=true;
   areaMessage.textContent='Pan to a location, enter a radius and analyze the area.';
   updateSelection();
