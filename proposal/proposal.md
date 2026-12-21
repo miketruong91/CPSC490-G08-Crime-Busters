@@ -7,84 +7,42 @@
 Authors: Reyes, Alex (alexreyes1-ctrl), Chavez, Julian (jmbchavez), Truong, Mike (miketruong91), Yonnas, Adonay (Abreezy2)
 Repository: https://github.com/miketruong91/CPSC490-G08-Crime-Busters
 Date: 2026-10-20
-
-> **This file is the proposal document, not a README.** Its section numbers,
-> titles, and guidance are copied from the course Word template, so it
-> converts cleanly for Canvas submission. Write continuous academic prose —
-> no task lists, no emoji, no repo jargon.
->
-> Each section below opens with the template's own guidance in a quote block.
-> **Delete the quote blocks and every 〈bracket〉 before submitting.**
->
-> **Getting this into the Word template for Canvas.** The template numbers
-> its headings **automatically** (a multilevel list: top-level sections at
-> level 1, *Related Work* and *Problem Statements* at level 2). The numbers
-> typed below exist so the repo copy is readable and checkable — so when you
-> move the text into Word, do not end up with both sets.
->
-> The reliable route, and the one most teams should use: **open the course
-> template and paste your prose section by section**, leaving Word's own
-> numbering to do the numbering. Ten minutes, no surprises.
->
-> To export from the repository root with Pandoc, use the course reference
-> document and Lua filter. Export the issue titles first if Appendix A should
-> include them. Keep the generated files local.
->
->     gh issue list --state all --limit 1000 --json number,title > proposal/issues.json
->     pandoc proposal/proposal.md -o proposal/proposal.docx --reference-doc=proposal/reference.docx --lua-filter=proposal/to-word.lua --resource-path=proposal
->
-> Open the Word export and check the cover fields, section numbering,
-> figures, and Appendix A before submitting.
->
-> **Formatting requirements — the submitted Word document is graded against
-> these, explicitly:**
->
-> - **Cover page: use the template's cover page, unchanged in layout.** Fill
->   in only its fields — project title, group number and name, sponsor,
->   authors, date — and keep the template's own placement, fonts and spacing
->   for it. The header block at the top of this file carries the same fields
->   so the paste is a transcription, not a redesign.
-> - **Font: Times New Roman, 11-point.** Body text, headings and captions
->   take their size and style from the template's own styles — do not
->   restyle anything by hand.
-> - **Line spacing: 1.5.** **Margins: 1.0 inch** on all four sides.
-> - **Section format, numbering and indentation must match the Word template
->   exactly** — the multilevel-list numbering, heading levels, and paragraph
->   indentation are the template's, not yours. If your document's §1.1 looks
->   different from the template's §1.1, fix yours.
-> - **Length: the Final Project Proposal Paper (due Sun Dec 20) must exceed
->   50 pages** under exactly this formatting — font, spacing and margins are
->   fixed above precisely so page count means the same thing for every team.
->   The Preview paper (due Sun Nov 29) is the same document part-way; it has
->   no minimum, but it is graded on the same formatting.
->
-> A paste into the template inherits all of this automatically **if you paste
-> as text and let Word's styles apply** (Home → Paste → *Keep Text Only*, or
-> apply the template's styles after pasting). A pandoc conversion with
-> `--reference-doc` inherits it too — but verify font, spacing and margins
-> afterward rather than assuming.
->
-> Either way, keep this Markdown copy current — it is what peer review and CI
-> can actually read. If your team writes in Word instead, commit the `.docx`
-> here as well.
-
 ---
 
 ## 0. Abstract
 
-Crime happens everywhere, in every community. Access to crime data can help residents stay aware of and understand what's happening in the community. Although the data may be able to be accessed through specific agencies and departments, that data isn’t always shown in a way that’s easy for the public to visualize. The purpose of this project is to create an interactive application that organizes publicly available crime incident data and allows users to search for and view reported incidents of crime within an area. By showing the data through an interactive map, users can gain a better understanding of reported crime activity in their community. This can help users stay more informed about the crime happening in the areas that matter to them.
-Our project has three main objectives. The first is to collect publicly available crime data from all possible and credible sources and organize it in a database. The second is to provide users with statistics and other useful information that can help with identifying possible patterns in crime activity. The third is to integrate an interactive map that allows users to explore incidents within a selected area. The expected outcome is a functional application that combines these three goals into one.
-This proposal presents the initial design and development plan for our Crime Busters. The project will focus on creating an interactive application that organizes public crime data and makes the information easier for users to explore and understand. The initial goals and objectives will guide the development of key features, including searching, filtering, and viewing reported crime incidents. These goals will also be organized into epics and user stories to guide the team through future development sprints. As the project progresses, the system will be developed and tested incrementally, allowing the team to improve its functionality based on testing, feedback, and project requirements.
+Crime happens everywhere, in every community. Access to crime data can help residents stay aware of and understand what's happening in the community. Though the data could easily  to be accessed through specific police websites that data isn’t always shown in a way that’s easy for the public to visualize. The purpose of this project is to create an interactive app that organizes publicly available crime incident data to a map. With that data, it allows the users to search for and view reported incidents of crime within an area. By showing the data through an interactive map, users can gain a better understanding of reported crime activity in their community. This can help users stay more informed about the crime happening in the areas that matter to them.
+Our project has three main objectives. The first is to collect as much publicly available crime data from all possible and credible sources and organize it in a database. The second is to provide users with statistics and other useful information that can help with identifying possible patterns in crime activity. The third is to integrate an interactive map that allows users to explore incidents within a city. The outcome is a functional application that combines these three goals into one.
+This proposal outlines what we plan to accomplish with Crime Busters and how we intend to develop the application. Our main focus is to make public crime information easier to access and understand by giving users the ability to search, filter, and view reported incidents on a map. To keep our project organized, we have broken down our goals into epics and user stories that will guide our work throughout each sprint. As we continue developing the application, we will test our features, identify areas that need improvement, and make changes as needed.
+
 
 ## 1. Introduction
 
-A resident looking up police activity near a library might ask how many burglary reports appeared within a mile of the building and when they occurred. The answer depends first on what the police agency published. A dispatcher can record a burglary alarm before an officer knows what triggered it. An incident report describes a different stage of police work. If a search counts both simply because their descriptions contain the word “burglary,” the resulting number answers a different question from the one the resident asked.
+One of the main motivations behind Crime Busters is the difference between making information publicly available and making it easy to understand. Though many public websites provide sites to crime-related records, users need to use multiple websites because of the many numbers of sites per city. Also users may need to interpret unfamiliar terminology and format. These steps can make it difficult for someone without experience in data analysis or geographic information systems to answer questions about their community. Our project aims to make this process easier by providing an interface that combines an interactive map with organized crime records and descriptive statistics.
 
-Crime Busters brings together three public samples from Orange County, California. The database holds 19 Costa Mesa burglary-related calls for service, 96 Fullerton calls for service, and 255 Anaheim incident records. The Costa Mesa sample covers one category. The Fullerton sample covers November 23–24, 2026, and the Anaheim sample covers September 18–25, 2026. These differences matter even for a simple comparison. Anaheim contributes the largest number of records to this database, but the cities were observed for different lengths of time and the sources counted different kinds of events. A ranking of the three sample totals would tell a reader little about the relative safety of the cities. The [source evaluation](../docs/source-evaluation.md) documents the two added samples. [[task:#97]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/97)
+The audience we are making this application for are individuals who wants to keep up about reported crime activity in their communities or other areas they are intrested in. This is not to show the safety of different cities around the world. People may be interested in learning more about the types of crimes reported near their homes, schools, workplaces. However, users should not need an understanding in database queries, data normalization, or geographic distance calculations to use the application. The difficult technical processes should be handled under the hood by the system while the interface provides understandable controls and results.
 
-The current Flask application reads the standardized records from SQLite and displays the records with coordinates on a Leaflet map. A reader can filter by city and category, then open a marker to inspect the records at that location. Some points represent a reported block or intersection. Seventeen records have no usable coordinates and stay in the database, where they remain available for checks on the import. Both details affect the library example. A point near the edge of a search circle may represent an approximate location, and a record without a point cannot be placed inside or outside the circle.
+For example, a resident wants to look at the reported activity around a public library. Instead of reviewing an entire city's records, the user could select the area around the park and narrow the results to categories relevant to the library. The interactive map will provide the where and when records were reported, while the statistical summaries will explain how frequent different categories appear within the selected area. 
 
-On the Flask page a reader can choose the center and radius, narrow the selection by city and category, and see how many records meet those conditions. A time-of-day control is planned. The same selection should supply the map, the total, and the breakdowns. The team can test that claim on a small set of records with known locations and times before interpreting a result from a city sample. The sections below explain what existing tools offer a reader and which three problems the project will evaluate. [[task:#105]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/105)
+Another motivation for the project is the importance of transparency when presenting public crime information. A map containing many markers can create the impression that one city has more crime than another city with fewer markers. There are differences in reporting practices, population, geographic coverage, and available records may contribute to this appearance. Our goal for this app is to make it clear that the number of reported incidents doesn't necessarily mean that the city is safe or not.
+
+Crime Busters brings together three public samples from Orange County, California. The database holds 19 Costa Mesa burglary-related calls for service, 96 Fullerton calls for service, and 255 Anaheim incident records. The Costa Mesa sample covers one category. The Fullerton sample data covers November 23–24, 2026, while the Anaheim sample data covers September 18–25, 2026. These differences matter even for a simple comparison. Anaheim contributes the largest number of records to this database, but the cities were observed for different lengths of time and the sources counted different kinds of events. A ranking of the three data sets would tell a user very little about the relative safety of the cities especially since they are sample data from three cities. The [source evaluation](../docs/source-evaluation.md) documents the two added samples. [[task:#97]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/97)
+
+Our current Flask application reads the standardized records from SQLite and displays them on a Leaflet map. Users can filter the results by city and crime category and click on a marker to see more information about what was reported at that location. Some points represent a reported block or intersection. Seventeen records have no usable coordinates and stay in the database, where they remain available for checks on the import. Some of the locations shown on the map are also approximate because the original records only provide a block or intersection rather than an exact address.
+
+Some of the locations shown on the map are approximate because the original records only provide a block or intersection rather than an exact address. This can affect the accuracy of a radius search, especially when a marker is close to the edge of the radius. For example, an incident may be recorded somewhere along a street, but the coordinates assigned to that record may represent a different point along the same street. Depending on the radius selected by the user, the assigned location could fall outside the search area even though the actual incident occurred inside it, or the other way around.
+
+Records without coordinates introduce another problem because the application has no geographic position to use when placing them on the map. Rather than assigning these records an inaccurate location or removing them entirely, we retain them in the database. This allows us to preserve the original information while excluding records that cannot participate in geographic searches.
+
+On the Flask page a reader can choose the center and radius, narrow the selection by city and category, and see how many records meet those conditions. A time-of-day control is planned. The same selection should supply the map, the total, and the breakdowns. The team can test that claim on a small set of records with known locations and times before interpreting a result from a city sample. Although these features make it easier to explore crime information, the results are still limited by the data available to the application. [[task:#105]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/105)
+
+One of these limitations is that Crime Busters uses previously collected records rather than live police information. Crime Busters initially operates using saved datasets rather than continuously updated police information. A record displayed on the map represents information collected from a particular source and reporting period. It doesn't show incidents that are currently occurring or that the surrounding area presents an immediate danger. Communicating the coverage of the available data will help users interpret results within their appropriate context.
+
+The scope of the project is intentionally limited to collecting, organizing, displaying, and analyzing publicly available records. This application is not intended to replace emergency services or official police reporting systems.
+
+Another reason why we chose this project is that it allows us to apply what we have learned throughout our computer science courses. There are several different parts of the application that we need to develop and bring together. We need a database to store the crime records, a backend to retrieve and process the data, and a frontend that allows users to interact with the map. One of the challenges for our team is making sure that these parts work together correctly. For example, when a user changes a filter on the map, both the markers and the statistics should update to reflect the new results.
+
+Having a working map alone does not mean that we have accomplished everything we set out to do. We also need to make sure that the information being displayed matches the records in our database and that users can easily understand their search results. Before going further into the design of our application, we looked at existing crime mapping applications and public data services to see how they handle some of the same problems we are trying to solve.
 
 ### 1.1 Related Work
 
@@ -102,6 +60,33 @@ The four tools answer different parts of the library search. The Census Geocoder
 | Fullerton Calls for Service [2] | A call ID and timestamp let us identify repeated listings of the same call. | A block or intersection gives an approximate location. A dispatch label alone cannot establish an offense. |
 | Anaheim Crime [5] | Case identifiers and published sample dates make a category total reproducible. | The saved cases lack coordinates and times of day. Only cases with a documented location match can enter a radius count. |
 | Community Crime Map [3], [4] | A resident can search around an address, set filters and subscribe to updates. | Repeating a query against a changing feed can return different records. Testing a specific count requires a dated input. |
+
+**Comparison of data accessibility.** There are many different methods that exist to provide information relating to crime. Some provide information relating to a particular city while others organize information according to areas of interest particular to the owner. Both exist for the same reason but address different aspects of the problem that Crime Busters is trying to solve.
+
+For example, the Costa Mesa Police Incidents service [1] presents information through geographical data layers. As mentioned earlier, having  defined records allows information to be processed automatically rather than requiring users to enter information manually. However, before combining information from different layers, it is important to understand what each layer contains and what its records represent.
+
+Another aspect is the value of keeping the informatin from the original crime records. An example of this is shown by Fullerton's Calls for Service viewer [2]. For example, a call identifier, description, and reported location provide useful information that may be lost if all records are reduced to a general crime category and geographic location. Crime Busters takes into consideration both the standardized information required by the application and the original information needed to understand each record.
+
+**Comparison of geographic visualization.** As shown by Community Crime Map [3], [4], users can specific areas rather than having to look through records from an entire city. This feature is relevant to Crime Busters because one of its main objectives is to allow users to investigate areas that are of interest to them.
+
+Other crime mapping applications already allow users to search within a specific area. Our goal with Crime Busters is to learn how we can bring this feature together with our own database and statistical analysis. By building these features ourselves, we can better understand how they work together and make improvements as we continue developing the application.
+
+While geographic information shows where activity was reported, it does not always provide enough information to answer questions about how frequently certain activities were reported. For example, users may need to click on a marker to find out that multiple records are associated with the same location. Providing statistical information alongside the map can help users better understand the records within their selected area.
+
+**Comparison of statistical information.** As mentioned earlier, the Anaheim Crime website [5] also groups and summarizes crime information. Their summaries are useful because they allow users to understand the types of reported activity without having to review every individual record themselves.
+
+Different sources may provide statistics that cover different dates or types of crimes. Some information may be more up to date than others. For Crime Busters, the statistics should be based on what the user is searching for. For example, if a user wants to view burglary-related records in a certain area, the statistics should only include records that match that search.
+
+We also need to make sure that the statistics we provide to the user are correct. Since we are splitting the application into smaller components, it should be easier to identify where a problem occurs. If one category has more records than we expected, we can check whether the issue came from collecting the data, filtering the records, or calculating the statistics.
+
+**Geographic accuracy and interpretation.** As explained by the Census Geocoder [6], matching an address to a geographic position doesn't tell us where a specific event took place. This becomes an issue when crime records only provide a street block or intersection rather than a complete address.
+
+It is important to note that not all locations have exact coordinates and Crime Busters can still compute distances even with imprecise locations. Users should be aware that some locations that are seemingly close to the computation radius might actually be at the other end of a street block.
+
+**Relationship to the proposed project.** A said above there are many method used to get and give crime information. Crime Busters takes the aspects from the examples above to demonstrate different ways in which crime information can be collected, organized, and made available to the public. Crime Busters takes elements from these systems and incorporates them into an application with a smaller scope suitable for our capstone project. We do not initially intend to provide the same geographic coverage, frequency of updates, or number of features as established crime mapping applications.
+
+Instead, our project focuses on how the collected data is processed and how it relates to the information presented to users. Using a saved local dataset allows our team to repeat searches, examine individual records, and compare the results with what we expect. Through this process, we can determine whether the application meets our goals and objectives before considering additional data sources, features, or deployment options.
+
 
 ### 1.2 Problem Statements
 
@@ -196,6 +181,46 @@ Each standardized incident can have zero or more quality flags. The model and sc
 
 The SQLite schema gives each incident an internal integer key and enforces uniqueness on the pair of source and source record ID. The source record ID stays text to preserve leading zeros. Each associated flag uses the incident key and flag name together as its key. Separate nullable date, time, timezone, and coordinate fields let the database preserve incomplete records while downstream filters exclude them when the relevant value is unavailable. The source classification and location precision travel with the record so the application can distinguish a block-level call for service from a precise, confirmed incident.
 
+**Architectural organization.** 
+The architecture of Crime Busters is divided into four main components: data preparation, database, backend application, and user interface. Although these components operate together to provide the application functionality, separating their responsibilities allows the development team to evaluate and modify individual parts of the system without unnecessarily affecting the remaining components.
+
+The separation is particularly important because the three project goals depend on different technical responsibilities. Goal 1 establishes the information available to the application, Goal 2 provides methods for analyzing selected records, and Goal 3 presents the information through an interactive geographic interface. The architecture provides a common structure through which these responsibilities can be integrated.
+
+**Data preparation.** 
+Data preparation is converting information obtained from public sources into a type that the application can handle. Since the available sources don't necessarily provide the same fields or formats, their original records cannot be assumed to be directly compatible with the map and analysis components.
+
+Separating data preparation from user interaction also establishes a distinction between maintaining the dataset and querying the dataset. A team member responsible for maintaining the information can evaluate and process a source before making its records available to the application. During the next semester, we plan to explore the use of AI to assist with collecting and organizing crime data from different sources. We are already planning to expand the number of cities in our database, so manually gathering and reviewing records is gonna be very time consuming. Using AI could help reduce some of this workload, although our team would still need to verify the data before adding it to the database.
+
+This separation allows the application to use an existing database even when an original data provider is temporarily unavailable. However, it also introduces the responsibility of maintaining information about the age and coverage of the stored records.
+
+**Database.** 
+SQLite is used to store information and provide access to it for an application. Furthermore, by using a single database, neither the analysis nor mapping parts of the system need to store their own set of crime data.
+
+If both components used separate databases, there would be a risk that the statistics would not match the records shown on the map. This could happen if one of the databases was updated while the other was not. Using a common database for the two reduces this risk and gives our team a common set of records to refer to when testing the application. We still need to make sure that both components use the same search criteria.
+
+Once the data has been processed and stored, the application can access the standardized records without having to deal with the original format of each source every time a search is performed since our database is designed to store records from different sources using the same set of fields. This separates the work involved in importing data from the work involved in retrieving and displaying it.
+
+**Backend application.** 
+Flask links the database to the web browser. It takes requests from browsers and then fetches relevant data from a SQLite database. The data is then sent back to browsers to allow them to view details relating to crimes – without having to go to the database.
+
+Furthermore, the backend validates any search terms that users enter. For example, when users use a radius search option, the backend identifies which data entries lie within this area and sends them to another part of the system to ensure that both the analyzed data and mapped data correspond accurately.
+
+Separating the system into a front- and backend also facilitates further extensions to our system. For instance, we can introduce extra search options such as specifying particular dates and times and perform further analysis without re-designing the system. Any alterations to the method that the front- and back-ends use to exchange information will be noted so that both continue to correctly process requests and send appropriate responses.
+
+**Frontend interface.** Information is shown and users interact with an application using the front-end. Leaflet provides mapping functionality and HTML, CSS and JavaScript provide further controls and display.
+
+The front-end should show key information relating to an application including which area has been selected (and any filter(s) applied), and which points and information have been shown. Where a user alters one or more search filters, the application should recognize both the original and new results.
+
+The front-end should not re-process information which has already been processed by the back-end. Different versions of particular processing or selections may lead to discrepancies where one is altered and the other is not.
+
+**System boundaries and external dependencies.** The system context diagram identifies the responsibilities that belong to Crime Busters and the interactions that occur outside its immediate control. Public data providers supply information used by the preparation component, while the user interacts with the browser interface. The external basemap service provides geographic context for the displayed records.
+
+These external systems have different responsibilities from the Crime Busters application. A public data provider is responsible for publishing its available records, but Crime Busters is responsible for documenting how those records are processed and interpreted. Similarly, the basemap provider supplies geographic imagery or map tiles, while Crime Busters determines which incident records are displayed.
+
+The separation of these dependencies supports troubleshooting. If the basemap cannot be loaded, the problem may involve network availability rather than the stored crime records. If an incident cannot be retrieved, the development team can examine the database and backend independently of the external mapping service.
+
+The overall architecture therefore establishes a division of responsibilities that supports incremental development. Each component has a defined purpose, but the complete application must be evaluated through integration checks that confirm information remains consistent as it passes between components.
+
 ### Data flow and radius search
 
 The import path validates and normalizes source records before storing accepted records in SQLite. Missing values and conflicting records are handled under format v1. In the proposed search path, the browser passes the user's criteria to Flask. Flask retrieves candidate records from SQLite and sends matching records to Leaflet. This separation makes a saved input reusable across searches. See [[task:#69]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/69) and [PR #71](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/pull/71).
@@ -203,6 +228,26 @@ The import path validates and normalizes source records before storing accepted 
 ![Public records pass through Python import and normalization into SQLite. Flask queries SQLite and returns matches to the Leaflet map.](../docs/design/diagrams/data-flow.png)
 
 *[Figure 4 — Proposed data flow from source snapshot to map](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/blob/develop/docs/design/data-flow.md).*
+
+**Data preparation and application execution.** Information is processed in two key phases. Firstly, information is prepared for use by an application and then, in response to user requests, appropriate information is obtained and analysed. By separating these processes, information can be verified prior to analysing how an application responds to user requests.
+
+Information is obtained from assessed external sources and converted into a common format. This information is then stored in a database and may be accessed using a common method. Some information may continue to be stored even if it is not used by any given application function.
+
+A user’s request is sent by their browser to a server where information is identified as being of relevance to that request. Appropriate information is then obtained, locations identified and analysed. The backend retrieves the relevant records from the database, determines which records fall within the selected area, and calculates the corresponding statistics.
+
+**Consistency between components.** Both a geographical and summary view are used within this process – and both should reflect the same set of information. Where more than one record relates to the same geographical location then these may be displayed together. However, each record will still be recognised and contribute towards any summary information.
+
+As an example, suppose that a search identifies five records relating to three separate geographical locations. A map view may show just three locations but there will still be five records identified. If the user then applies a category filter that matches only two of these records, both the map and statistical summary should reflect those two records.
+
+As shown by this example, testing cannot depend solely on analysing how many map icons are displayed. Testing should also confirm which information (and related details) has been selected and the summaries produced from this information.
+
+**Request and response behavior.** A search process should define how information (such as location and distance and any filters) is understood where the front and back ends interact. Where no filter is provided, there should also be a definition to ensure that different parts of a system do not use different default filters.
+
+A search may return no results – which is a valid response to indicate that there are no records which meet the search requirements. Alternatively, a search may fail because the user entered invalid search criteria or because the application encountered an error. If these situations were presented in the same way as a search with no matching records, users might incorrectly assume that no crime records exist within their selected area. If these two scenarios were presented in the same way to users then they may mistakenly associate an invalid search with no information being returned.
+
+Users may alter their search requirements and submit multiple searches – some of which may still be being processed. The search mechanism should avoid allowing an earlier search to override later information relating to updated search requirements. Again, this is an aspect which should be analysed when implementing a system as it relates to interactions between the browser and back-end and is not confined to any particular processing activity.
+
+Defining how information flows allows problems to be analysed. For example, where a summary does not correspond to selected records, each stage – including search requirements, data obtained and derived information and the summary – can be analysed to help identify which part of a system has produced the disparity.
 
 ### Map and filters wireframe
 
