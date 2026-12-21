@@ -584,6 +584,141 @@ Goal 3 covers a desktop browser map with pan and zoom, selectable markers, and c
 Acceptance under the [Goal 3 specification](../docs/specs/crime-map.md) and [[task:#68]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/68) requires a known dataset that demonstrates pan and zoom, correct marker details, individual filters and their intersection, inclusion of boundary records, exclusion of invalid locations, and the no-results state shown in Figure 5. Repeat searches must update the boundary and marker set together. A search failure must leave the last successful result visible and explain the failure.
 
 The initial Flask and Leaflet demo serves the map and retrieves SQLite records. The map setup and data connection are tracked in [[task:#23]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/23), [[task:#24]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/24). The demo groups records at shared coordinates into selectable markers. The broader marker work is tracked in [[task:#27]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/27). Filter controls and result updates are tracked in [[task:#29]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/29), [[task:#30]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/30), [[task:#31]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/31), and center selection and boundary display under [[task:#33]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/33), [[task:#34]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/34). Basemap terms for broader use, offline behavior, the search API contract, displayed radius units and bounds, and the desktop performance target still need agreement.
+Interactive map
+
+Users will use an interactive map to explore crime information for a defined area. They will be able to see where crimes have occurred and analyse crime spatially – without having to look at underlying data.
+
+Users will be able to both zoom in and out and switch between areas. Crime information will be indicated by map markers. Where two or more records refer to the same location, these will be consolidated into one marker to avoid multiple markers being shown and to enhance clarity.
+
+Clicking on a marker will show relevant crime information (including type, date and time). Users will be able to view this information without leaving the map. Where information is not available for any record, this will be recognised and not replaced by estimated information.
+
+Easy to use
+
+Controls will be provided to enable users to alter their search definition (without re-starting the system). As mentioned earlier, the map will be used to explore past crime information – it will not be used to monitor or predict crime.
+
+Map
+
+An interactive map will be created using the Leaflet JavaScript library which enables map markers, switching between areas and pop-up boxes as well as defining circular areas. Leaflet provides the required facilities to implement the requirements set out for Goal 3.
+
+Flask will facilitate interaction between the system and an SQLite database. Users’ search definitions will be checked by the system which will then retrieve relevant crime records and send them back to browsers. Map markers will then be updated to reflect these records.
+
+Splitting system and database functions in this way facilitates system maintenance and allows individual sections to be altered without impacting significantly on other sections.
+
+Any records with non-valid or absent geographical information will not be used to create map markers. However, such records may still be stored in the database (if they contain useful information for other aspects of this project).
+
+Building on the prototype
+
+Rather than creating a new system for displaying crime information, the system will extend the existing prototype. As more data becomes available, further approaches for managing map markers and enhancing database queries will be assessed to ensure that the system continues to work effectively.
+
+Searching
+
+Users will be able to search for crime information by location, type and by date and time. Appropriate information will then be shown for further analysis.
+
+Location
+
+Users can specify particular locations for which they wish to explore crime information. Relevant crime information will then be retrieved by the system and shown as map markers.
+
+Crime types
+
+Users can also specify particular crime types for which they wish to explore information. Available crime types will depend on those defined in the chosen data set. If no crime type is specified then all crime types will continue to be considered.
+
+Dates
+
+Users can search for crime information within a specified period. The system will check that both start and end dates are valid and will not assume that records with no date information match any specified date period.
+
+Times
+
+Users can also search for crime information during specified times. Particular attention will be given to times that straddle midnight – for example, to include both parts of a period spanning from 10pm to 2am where applicable.
+
+As mentioned above, users will also be able to use more than one search criterion. All applicable search criteria must be met by records shown. If a search criterion is removed then the system will update the information shown to reflect any remaining search criteria.
+
+Geographical analysis
+
+Custom radius
+
+Users will also be able to define a circular area around a nominated location – providing another method of searching for crime information, beyond just searching within defined city and district areas.
+
+A centre (defined by latitude and longitude co-ordinates) and radius (defining the furthest distance from the centre at which crime records will be considered) will be specified by users.
+
+For example, users may wish to search for crime information within two miles of a particular area. The system will calculate the distance between the nominated centre and each suitable crime location.
+
+One approach for calculating distances is to use the Haversine formula which takes into account the Earth’s spherical nature to estimate distances between two points.
+
+The formula is as follows:
+
+a = sin²(Δφ/2) + cos φ1 × cos φ2 × sin²(Δλ/2)
+
+c = 2 × atan2(√a, √(1 – a))
+
+d = R × c
+
+Where φ is latitude, λ is longitude and R is the radius of the Earth. Distance is given by d.
+
+Suitable records are those for which the distance calculated is less than or equal to the nominated radius. Records outside this area will not be shown.
+
+A circular area will be shown on the map (again using Leaflet) to indicate the area for which users are searching. Both the circular area and map markers will be updated when users alter either the centre or radius of their search.
+
+As mentioned, the radius search will also be used in conjunction with crime type, date and time search criteria to further refine geographical searches.
+
+Validation
+
+Appropriate checks will be made to ensure that users’ searches are dealt with correctly. Latitudes must be in the range -90 to +90 degrees and longitudes in the range -180 to +180 degrees.
+
+Search radii must be numerical and positive. Date periods must also be valid and times entered must conform to accepted formats.
+
+If inappropriate information is entered by users, relevant messages will be shown to help them recognise and amend their entry.
+
+Distinctions will also be made between failed searches and searches which return no matching records. Where no records meet users’ search criteria, an appropriate message will be shown and previously displayed map markers will be cleared.
+
+If a search fails due to problems with either the system or network then users will be informed – rather than seeing old information presented as up-to-date.
+
+As noted above, absence of matching records does not indicate that there is no crime for a particular geographical area. Rather, results will depend on the extent to which data is both complete and accurate and covers relevant areas.
+
+System development and testing
+
+System development will occur in stages to minimise complexity. Initially, map markers will be tested and connections made between SQLite, Flask and Leaflet.
+
+Subsequently, separate search criteria will be added and tested. Multiple search criteria will then be combined and tested.
+
+Following this, custom radius searches will be implemented and tested using records with known geographical details. Records inside, outside and on the edge of a specified search area will be confirmed as being correctly treated.
+
+Finally, system, usability, performance and validation aspects will be addressed.
+
+Goal 3 will be tested using the following checks:
+
+Test Case Expected outcome
+
+Interactive map Suitable markers shown
+
+Map marker clicked Relevant crime information shown
+
+Multiple records with same location Records grouped into one marker
+
+Crime type specified Only relevant crime types shown
+
+Date(s) and/or time(s) specified Records correspond to specified period
+
+Multiple search criteria used Records conform to all specified criteria
+
+Radius specified Suitable records within area shown
+
+Record on edge of search area Record shown
+
+Invalid search information Appropriate error message shown
+
+No matching records for search Appropriate ‘no records’ message shown
+
+Integration and further work
+
+As mentioned, the interactive map will complement the analysis facilities developed for Goal 2 so that both show the same set of crime records in response to users’ searches.
+
+As noted, there may be fewer map markers than crime records – since more than one record can refer to the same geographical location. This should be recognised when integrating the system components.
+
+The existing prototype uses Flask and Leaflet to provide a first version of the system. It was reported that 19 test records were shown using 13 map locations and that 51 tests were successful.
+
+Further work includes adding further search options, confirming how the custom radius search works, enhancing validation checks and ensuring that both the interactive map and analysis facilities show consistent information.
+
+Overall, successfully completing Goal 3 will provide users with an effective interactive facility to explore crime information for specific geographical areas and assist in supporting the facilities provided for Goals 1 and 2.
 
 ### Implemented modules and verification
 
