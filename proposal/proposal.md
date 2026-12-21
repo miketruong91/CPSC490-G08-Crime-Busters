@@ -1,4 +1,4 @@
-go# Project Proposal — Interactive Crime Map and Database
+# Project Proposal — Interactive Crime Map and Database
 
 **Department of Computer Science**
 **CPSC 490 Undergraduate Seminar in Computer Science — Proposal for Capstone Project**
@@ -6,7 +6,7 @@ go# Project Proposal — Interactive Crime Map and Database
 **Group 08 — Crime Busters** · Sponsor: independent
 Authors: Reyes, Alex (alexreyes1-ctrl), Chavez, Julian (jmbchavez), Truong, Mike (miketruong91), Yonnas, Adonay (Abreezy2)
 Repository: https://github.com/miketruong91/CPSC490-G08-Crime-Busters
-Date: 2026-10-20
+Date: 2026-12-20
 ---
 
 ## 0. Abstract
@@ -48,9 +48,9 @@ Having a working map alone does not mean that we have accomplished everything we
 
 **Costa Mesa and Fullerton.** Costa Mesa's ArcGIS service organizes police calls into layers by category and recent time window [1]. It is a good starting point for a resident who knows which city and category to inspect. It also makes the choice of input explicit for our project. The saved Costa Mesa sample comes from the burglary layer, so a search of that sample could say nothing about how often traffic calls occurred. Fullerton's city-hosted Calls for Service viewer takes the call as its starting point [2]. The team's saved tables include a call identifier, description, reported location and timestamp. The identifiers proved useful when the same call appeared in overlapping tables. Four repeated entries could be removed without guessing whether two similar descriptions referred to the same event. Fullerton's block and intersection descriptions pose a different problem. Before a call can participate in the library search, the project must document how that description became a point and how precise the point is.
 
-**Anaheim Crime.** The independent Anaheim Crime site lets a reader filter incident records, see category totals, and inspect the published location of an individual case [5]. Its snapshot also illustrates the limits of those views. The site identifies the dates its incident feed covers and explains that usable coordinates are absent for these records. The team imported its September incident records separately from the annual statistics presented on the site. Adding an annual total to individual cases would mix two units of observation and distort every subsequent count. The prototype uses documented approximate locations where a match is available and retains the reported location for inspection. The [map coverage notes](../docs/multi-city-map.md) describe which records could be placed. The team obtained the sample through the independent site and has yet to verify it against the upstream city records.
+**Anaheim Crime.** The independent Anaheim Crime site lets a reader filter incident records, see category totals, and inspect the published location of an individual case [3]. Its snapshot also illustrates the limits of those views. The site identifies the dates its incident feed covers and explains that usable coordinates are absent for these records. The team imported its September incident records separately from the annual statistics presented on the site. Adding an annual total to individual cases would mix two units of observation and distort every subsequent count. The prototype uses documented approximate locations where a match is available and retains the reported location for inspection. The [map coverage notes](../docs/multi-city-map.md) describe which records could be placed. The team obtained the sample through the independent site and has yet to verify it against the upstream city records.
 
-**LexisNexis Community Crime Map.** LexisNexis describes a public service that lets residents browse agency-supplied records on a map or in a grid and subscribe to neighborhood activity reports [4]. Anaheim Police directs residents to this platform and describes a search by radius around a home, school or office, with filters for date and incident type [3]. A resident could already use that search for the library example. The neighborhood report addresses a recurring need that a saved class snapshot cannot meet. Our project draws on the connection between a geographic view and its underlying records. For the library question, our contribution is a reproducible answer for a specified input. A reviewer can load the same saved records, choose a known center and distance, identify the expected record IDs, and check whether the marker details and frequency totals account for those IDs. This also gives the reviewer a way to explain a discrepancy, such as two records sharing one point or a dated record having no published hour.
+**LexisNexis Community Crime Map.** LexisNexis describes a public service that lets residents browse agency-supplied records on a map or in a grid and subscribe to neighborhood activity reports [4]. Anaheim Police directs residents to this platform and describes a search by radius around a home, school or office, with filters for date and incident type [5]. A resident could already use that search for the library example. The neighborhood report addresses a recurring need that a saved class snapshot cannot meet. Our project draws on the connection between a geographic view and its underlying records. For the library question, our contribution is a reproducible answer for a specified input. A reviewer can load the same saved records, choose a known center and distance, identify the expected record IDs, and check whether the marker details and frequency totals account for those IDs. This also gives the reviewer a way to explain a discrepancy, such as two records sharing one point or a dated record having no published hour.
 
 The four tools answer different parts of the library search. The Census Geocoder estimates a point along a matched address range [6]. A point derived from a reported block therefore carries uncertainty at the edge of a small search circle.
 
@@ -58,8 +58,8 @@ The four tools answer different parts of the library search. The Census Geocoder
 |---|---|---|
 | Costa Mesa Police Incidents [1] | The layer identifies the dispatch category and reporting window. | The saved burglary layer cannot answer questions about categories outside it. |
 | Fullerton Calls for Service [2] | A call ID and timestamp let us identify repeated listings of the same call. | A block or intersection gives an approximate location. A dispatch label alone cannot establish an offense. |
-| Anaheim Crime [5] | Case identifiers and published sample dates make a category total reproducible. | The saved cases lack coordinates and times of day. Only cases with a documented location match can enter a radius count. |
-| Community Crime Map [3], [4] | A resident can search around an address, set filters and subscribe to updates. | Repeating a query against a changing feed can return different records. Testing a specific count requires a dated input. |
+| Anaheim Crime [3] | Case identifiers and published sample dates make a category total reproducible. | The saved cases lack coordinates and times of day. Only cases with a documented location match can enter a radius count. |
+| Community Crime Map [5], [4] | A resident can search around an address, set filters and subscribe to updates. | Repeating a query against a changing feed can return different records. Testing a specific count requires a dated input. |
 
 **Comparison of data accessibility.** There are many different methods that exist to provide information relating to crime. Some provide information relating to a particular city while others organize information according to areas of interest particular to the owner. Both exist for the same reason but address different aspects of the problem that Crime Busters is trying to solve.
 
@@ -73,7 +73,7 @@ Other crime mapping applications already allow users to search within a specific
 
 While geographic information shows where activity was reported, it does not always provide enough information to answer questions about how frequently certain activities were reported. For example, users may need to click on a marker to find out that multiple records are associated with the same location. Providing statistical information alongside the map can help users better understand the records within their selected area.
 
-**Comparison of statistical information.** As mentioned earlier, the Anaheim Crime website [5] also groups and summarizes crime information. Their summaries are useful because they allow users to understand the types of reported activity without having to review every individual record themselves.
+**Comparison of statistical information.** As mentioned earlier, the Anaheim Crime website [3] also groups and summarizes crime information. Their summaries are useful because they allow users to understand the types of reported activity without having to review every individual record themselves.
 
 Different sources may provide statistics that cover different dates or types of crimes. Some information may be more up to date than others. For Crime Busters, the statistics should be based on what the user is searching for. For example, if a user wants to view burglary-related records in a certain area, the statistics should only include records that match that search.
 
@@ -257,7 +257,7 @@ Figure 5 shows how a user selects a center, applies radius and incident filters,
 
 *Figure 5 — Proposed map and filters wireframe. The no-results state keeps the applied boundary and clears old markers.*
 
-Figure 6 proposes that Flask validate the center, radius, and active filters before querying SQLite. On success, the browser replaces the previous markers and redraws the applied boundary. Zero matches clear the markers and show a message. Errors preserve the last successful result with a visible error message, and an older response cannot replace a newer one. The sequence illustrates a possible request in kilometers. The current filter works in miles and includes boundary points, so the request and map-drawing units must be made consistent during integration. See [[task:#70]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/70) and [PR #71](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/pull/71).
+Figure 6 shows the original proposed behavior for radius searches. The original design proposed keeping the previous results visible when a search fails. However, the current implementation clears previous markers and hides the statistics when a new area search begins. If the search fails, an error message is displayed and users can retry the search. A successful search with no matching records displays a separate no-results message. Older requests are canceled to prevent previous results from replacing newer ones. The diagram illustrates distances in kilometers, while the current implementation uses miles. See [[task:#70]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/70) and [PR #71](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/pull/71). [[task:#124]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/124)
 
 ![The browser sends a radius search to Flask, which validates the request and queries SQLite. The sequence shows matches, zero results, errors, and stale responses.](../docs/design/diagrams/radius-search-sequence.png)
 
@@ -581,10 +581,10 @@ For the next integration review, the team can use the same procedure after addin
 
 Goal 3 covers a desktop browser map with pan and zoom, selectable markers, and combined location, category, date, and time filters. Users must be able to choose a center and radius, see the applied circle, and inspect the available details for a marker. Controls must identify the distance unit clearly. Markers and radius results require usable coordinates. The map must show source-provided details and indicate when values are unavailable. Live tracking, report submission, and emergency alerts are outside the planned scope.
 
-Acceptance under the [Goal 3 specification](../docs/specs/crime-map.md) and [[task:#68]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/68) requires a known dataset that demonstrates pan and zoom, correct marker details, individual filters and their intersection, inclusion of boundary records, exclusion of invalid locations, and the no-results state shown in Figure 5. Repeat searches must update the boundary and marker set together. A search failure must leave the last successful result visible and explain the failure.
+Acceptance under the [Goal 3 specification](../docs/specs/crime-map.md) and [[task:#68]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/68) requires a known dataset that demonstrates pan and zoom, correct marker details, individual filters and their intersection, inclusion of boundary records, exclusion of invalid locations, and the no-results state shown in Figure 5. Repeat searches must update the boundary and marker set together. If a search fails, the application must display an error message without showing previous markers or statistics as results of the new search.
 
 The initial Flask and Leaflet demo serves the map and retrieves SQLite records. The map setup and data connection are tracked in [[task:#23]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/23), [[task:#24]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/24). The demo groups records at shared coordinates into selectable markers. The broader marker work is tracked in [[task:#27]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/27). Filter controls and result updates are tracked in [[task:#29]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/29), [[task:#30]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/30), [[task:#31]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/31), and center selection and boundary display under [[task:#33]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/33), [[task:#34]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/34). Basemap terms for broader use, offline behavior, the search API contract, displayed radius units and bounds, and the desktop performance target still need agreement.
-Interactive map
+#### Interactive map
 
 Users will use an interactive map to explore crime information for a defined area. They will be able to see where crimes have occurred and analyse crime spatially – without having to look at underlying data.
 
@@ -592,11 +592,11 @@ Users will be able to both zoom in and out and switch between areas. Crime infor
 
 Clicking on a marker will show relevant crime information (including type, date and time). Users will be able to view this information without leaving the map. Where information is not available for any record, this will be recognised and not replaced by estimated information.
 
-Easy to use
+**Easy to use.**
 
 Controls will be provided to enable users to alter their search definition (without re-starting the system). As mentioned earlier, the map will be used to explore past crime information – it will not be used to monitor or predict crime.
 
-Map
+**Map.**
 
 An interactive map will be created using the Leaflet JavaScript library which enables map markers, switching between areas and pop-up boxes as well as defining circular areas. Leaflet provides the required facilities to implement the requirements set out for Goal 3.
 
@@ -606,35 +606,35 @@ Splitting system and database functions in this way facilitates system maintenan
 
 Any records with non-valid or absent geographical information will not be used to create map markers. However, such records may still be stored in the database (if they contain useful information for other aspects of this project).
 
-Building on the prototype
+**Building on the prototype.**
 
 Rather than creating a new system for displaying crime information, the system will extend the existing prototype. As more data becomes available, further approaches for managing map markers and enhancing database queries will be assessed to ensure that the system continues to work effectively.
 
-Searching
+#### Searching
 
 Users will be able to search for crime information by location, type and by date and time. Appropriate information will then be shown for further analysis.
 
-Location
+**Location.**
 
 Users can specify particular locations for which they wish to explore crime information. Relevant crime information will then be retrieved by the system and shown as map markers.
 
-Crime types
+**Crime types.**
 
 Users can also specify particular crime types for which they wish to explore information. Available crime types will depend on those defined in the chosen data set. If no crime type is specified then all crime types will continue to be considered.
 
-Dates
+**Dates.**
 
 Users can search for crime information within a specified period. The system will check that both start and end dates are valid and will not assume that records with no date information match any specified date period.
 
-Times
+**Times.**
 
 Users can also search for crime information during specified times. Particular attention will be given to times that straddle midnight – for example, to include both parts of a period spanning from 10pm to 2am where applicable.
 
 As mentioned above, users will also be able to use more than one search criterion. All applicable search criteria must be met by records shown. If a search criterion is removed then the system will update the information shown to reflect any remaining search criteria.
 
-Geographical analysis
+#### Geographic analysis
 
-Custom radius
+**Custom radius.**
 
 Users will also be able to define a circular area around a nominated location – providing another method of searching for crime information, beyond just searching within defined city and district areas.
 
@@ -660,21 +660,21 @@ A circular area will be shown on the map (again using Leaflet) to indicate the a
 
 As mentioned, the radius search will also be used in conjunction with crime type, date and time search criteria to further refine geographical searches.
 
-Validation
+**Validation.**
 
 Appropriate checks will be made to ensure that users’ searches are dealt with correctly. Latitudes must be in the range -90 to +90 degrees and longitudes in the range -180 to +180 degrees.
 
-Search radii must be numerical and positive. Date periods must also be valid and times entered must conform to accepted formats.
+Search radii must be numerical, finite, and nonnegative. A zero-mile radius is also valid and will include records at the selected center.
 
 If inappropriate information is entered by users, relevant messages will be shown to help them recognise and amend their entry.
 
 Distinctions will also be made between failed searches and searches which return no matching records. Where no records meet users’ search criteria, an appropriate message will be shown and previously displayed map markers will be cleared.
 
-If a search fails due to problems with either the system or network then users will be informed – rather than seeing old information presented as up-to-date.
+If a search fails due to a system or network error, the previous markers and statistics will remain cleared. An error message will inform users that the results are unavailable and allow them to retry the search.
 
 As noted above, absence of matching records does not indicate that there is no crime for a particular geographical area. Rather, results will depend on the extent to which data is both complete and accurate and covers relevant areas.
 
-System development and testing
+#### System development and testing
 
 System development will occur in stages to minimise complexity. Initially, map markers will be tested and connections made between SQLite, Flask and Leaflet.
 
@@ -686,29 +686,21 @@ Finally, system, usability, performance and validation aspects will be addressed
 
 Goal 3 will be tested using the following checks:
 
-Test Case Expected outcome
+| Test case                           | Expected outcome                          |
+| ----------------------------------- | ----------------------------------------- |
+| Interactive map                     | Suitable markers shown                    |
+| Map marker clicked                  | Relevant record information shown         |
+| Multiple records with same location | Records grouped into one marker           |
+| Crime type specified                | Only matching records shown               |
+| Date(s) and/or time(s) specified    | Records correspond to specified period    |
+| Multiple search criteria used       | Records conform to all specified criteria |
+| Radius specified                    | Suitable records within area shown        |
+| Record on edge of search area       | Record included                           |
+| Zero-mile radius                    | Records at the selected center included   |
+| Invalid search information          | Appropriate error message shown           |
+| No matching records for search      | Appropriate no-results message shown      |
 
-Interactive map Suitable markers shown
-
-Map marker clicked Relevant crime information shown
-
-Multiple records with same location Records grouped into one marker
-
-Crime type specified Only relevant crime types shown
-
-Date(s) and/or time(s) specified Records correspond to specified period
-
-Multiple search criteria used Records conform to all specified criteria
-
-Radius specified Suitable records within area shown
-
-Record on edge of search area Record shown
-
-Invalid search information Appropriate error message shown
-
-No matching records for search Appropriate ‘no records’ message shown
-
-Integration and further work
+#### Integration and further work
 
 As mentioned, the interactive map will complement the analysis facilities developed for Goal 2 so that both show the same set of crime records in response to users’ searches.
 
@@ -719,31 +711,31 @@ The existing prototype uses Flask and Leaflet to provide a first version of the 
 Further work includes adding further search options, confirming how the custom radius search works, enhancing validation checks and ensuring that both the interactive map and analysis facilities show consistent information.
 
 Overall, successfully completing Goal 3 will provide users with an effective interactive facility to explore crime information for specific geographical areas and assist in supporting the facilities provided for Goals 1 and 2.
-Advanced Filtering and User Interaction
+
+#### Advanced filtering and user interaction
 
 An interactive map will allow users to further tailor the information relating to crime which they view. Rather than showing all crime information, users will be able to define which information is shown – making it simpler to analyse crime in specified areas.
 
-Customising information
+**Customizing information.**
 
 Users will be able to specify which types of crime (and times) they wish to view. For example, a user wishing to investigate car theft can define this type of crime and avoid having to scan through other crime information to find relevant information. Unwanted information will therefore not be shown.
 
-Multiple criteria
+**Multiple criteria.**
 
 Users may wish to define both a type of crime and a geographical area and time period to investigate. Using these criteria, suitable crime information will be shown.
 
-Updating and resetting
+**Updating and resetting.**
 
 When users define criteria to refine information, the map will update – without users having to re-open or re-load the map. Users can also reset their criteria and re-display the initial map information.
 
-Consistency
-
+**Consistency.**
 Only crime information matching user-defined criteria will be shown. Crime information which does not meet the defined criteria will not be shown.
 
-No matching information
+**No matching information.**
 
 Where there is no information matching user-defined criteria, suitable information will be shown to inform users that no relevant information was found. Users will then recognise that either no crimes took place in the area of interest or that there is a problem with the service.
 
-Performance
+#### Performance
 
 Areas with greater populations may have far more crime information than less populated areas.
 
@@ -759,7 +751,7 @@ Services will be tested using both small and large data sets. Small sets will be
 
 Such testing will assist the project team to recognise if further work is required to enhance the service prior to its final implementation.
 
-Managing errors
+#### Managing errors
 
 As mentioned earlier, some crime information may be partially or wholly missing and/or contain unsuitable location information.
 
@@ -775,11 +767,11 @@ If the service is unable to obtain crime information then users will be advised 
 
 Furthermore, the service will avoid presenting old information as if it relates to a newly chosen area. When users alter their search criteria, the map will show information relevant to their revised search.
 
-Importance
+#### Importance
 
 Users may use this service to obtain useful information regarding crime in their localities. Providing users with inaccurate information may cause them to lose faith in the service.
 
-General usability
+#### General usability
 
 The service will be designed to enable users of varying skill levels to use it without needing to understand how to reference locations, query databases or recognise different types of crime.
 
@@ -793,7 +785,7 @@ Furthermore, users using the service on hand-held devices will still be able to 
 
 Testing with users who have not previously engaged with this service will assist to recognise any areas where users may have difficulty using the service. Appropriate changes can then be made to optimise both the location of information and user access to, and control of, the service.
 
-Testing interactive map
+#### Testing the interactive map
 
 As outlined above, testing will be undertaken to establish whether the interactive map meets the required specifications. Both typical and non-typical use cases will be analysed.
 
@@ -851,7 +843,7 @@ Users will be able to undertake these actions without needing specific guidance 
 
 Any problems that users experience will be recognised and taken into account to assist further optimisation of the service.
 
-Assessing goal 3
+#### Assessing Goal 3
 
 Whether goal 3 is successfully achieved will be based upon the service’s ability to provide users with accurate and easy-to-use information regarding crime.
 
@@ -982,16 +974,16 @@ Accessed: October 20, 2026.
 https://www2.cityoffullerton.com/webdata/apps/cfs/
 Accessed: October 20, 2026.
 
-- [3] Anaheim Police Department, “Community Crime Map.”
-https://pd.anaheim.net/280/Community-Crime-Map
+- [3] Anaheim Crime, “Anaheim crime records,” independent public data site.
+https://anaheimcrime.com/
 Accessed: November 28, 2026.
 
 - [4] LexisNexis Risk Solutions, “Crime Analytics and Mapping.”
 https://risk.lexisnexis.com/law-enforcement-and-public-safety/crime-analytics-and-mapping
 Accessed: October 20, 2026.
 
-- [5] Anaheim Crime, “Anaheim crime records,” independent public data site.
-https://anaheimcrime.com/
+- [5] Anaheim Police Department, “Community Crime Map.”
+https://pd.anaheim.net/280/Community-Crime-Map
 Accessed: November 28, 2026.
 
 - [6] U.S. Census Bureau, “Geocoding Services API,” description of address-range matching.
