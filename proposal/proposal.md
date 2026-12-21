@@ -1,4 +1,4 @@
-# Project Proposal — Interactive Crime Map and Database
+go# Project Proposal — Interactive Crime Map and Database
 
 **Department of Computer Science**
 **CPSC 490 Undergraduate Seminar in Computer Science — Proposal for Capstone Project**
@@ -584,7 +584,284 @@ Goal 3 covers a desktop browser map with pan and zoom, selectable markers, and c
 Acceptance under the [Goal 3 specification](../docs/specs/crime-map.md) and [[task:#68]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/68) requires a known dataset that demonstrates pan and zoom, correct marker details, individual filters and their intersection, inclusion of boundary records, exclusion of invalid locations, and the no-results state shown in Figure 5. Repeat searches must update the boundary and marker set together. A search failure must leave the last successful result visible and explain the failure.
 
 The initial Flask and Leaflet demo serves the map and retrieves SQLite records. The map setup and data connection are tracked in [[task:#23]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/23), [[task:#24]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/24). The demo groups records at shared coordinates into selectable markers. The broader marker work is tracked in [[task:#27]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/27). Filter controls and result updates are tracked in [[task:#29]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/29), [[task:#30]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/30), [[task:#31]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/31), and center selection and boundary display under [[task:#33]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/33), [[task:#34]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/34). Basemap terms for broader use, offline behavior, the search API contract, displayed radius units and bounds, and the desktop performance target still need agreement.
+Interactive map
 
+Users will use an interactive map to explore crime information for a defined area. They will be able to see where crimes have occurred and analyse crime spatially – without having to look at underlying data.
+
+Users will be able to both zoom in and out and switch between areas. Crime information will be indicated by map markers. Where two or more records refer to the same location, these will be consolidated into one marker to avoid multiple markers being shown and to enhance clarity.
+
+Clicking on a marker will show relevant crime information (including type, date and time). Users will be able to view this information without leaving the map. Where information is not available for any record, this will be recognised and not replaced by estimated information.
+
+Easy to use
+
+Controls will be provided to enable users to alter their search definition (without re-starting the system). As mentioned earlier, the map will be used to explore past crime information – it will not be used to monitor or predict crime.
+
+Map
+
+An interactive map will be created using the Leaflet JavaScript library which enables map markers, switching between areas and pop-up boxes as well as defining circular areas. Leaflet provides the required facilities to implement the requirements set out for Goal 3.
+
+Flask will facilitate interaction between the system and an SQLite database. Users’ search definitions will be checked by the system which will then retrieve relevant crime records and send them back to browsers. Map markers will then be updated to reflect these records.
+
+Splitting system and database functions in this way facilitates system maintenance and allows individual sections to be altered without impacting significantly on other sections.
+
+Any records with non-valid or absent geographical information will not be used to create map markers. However, such records may still be stored in the database (if they contain useful information for other aspects of this project).
+
+Building on the prototype
+
+Rather than creating a new system for displaying crime information, the system will extend the existing prototype. As more data becomes available, further approaches for managing map markers and enhancing database queries will be assessed to ensure that the system continues to work effectively.
+
+Searching
+
+Users will be able to search for crime information by location, type and by date and time. Appropriate information will then be shown for further analysis.
+
+Location
+
+Users can specify particular locations for which they wish to explore crime information. Relevant crime information will then be retrieved by the system and shown as map markers.
+
+Crime types
+
+Users can also specify particular crime types for which they wish to explore information. Available crime types will depend on those defined in the chosen data set. If no crime type is specified then all crime types will continue to be considered.
+
+Dates
+
+Users can search for crime information within a specified period. The system will check that both start and end dates are valid and will not assume that records with no date information match any specified date period.
+
+Times
+
+Users can also search for crime information during specified times. Particular attention will be given to times that straddle midnight – for example, to include both parts of a period spanning from 10pm to 2am where applicable.
+
+As mentioned above, users will also be able to use more than one search criterion. All applicable search criteria must be met by records shown. If a search criterion is removed then the system will update the information shown to reflect any remaining search criteria.
+
+Geographical analysis
+
+Custom radius
+
+Users will also be able to define a circular area around a nominated location – providing another method of searching for crime information, beyond just searching within defined city and district areas.
+
+A centre (defined by latitude and longitude co-ordinates) and radius (defining the furthest distance from the centre at which crime records will be considered) will be specified by users.
+
+For example, users may wish to search for crime information within two miles of a particular area. The system will calculate the distance between the nominated centre and each suitable crime location.
+
+One approach for calculating distances is to use the Haversine formula which takes into account the Earth’s spherical nature to estimate distances between two points.
+
+The formula is as follows:
+
+a = sin²(Δφ/2) + cos φ1 × cos φ2 × sin²(Δλ/2)
+
+c = 2 × atan2(√a, √(1 – a))
+
+d = R × c
+
+Where φ is latitude, λ is longitude and R is the radius of the Earth. Distance is given by d.
+
+Suitable records are those for which the distance calculated is less than or equal to the nominated radius. Records outside this area will not be shown.
+
+A circular area will be shown on the map (again using Leaflet) to indicate the area for which users are searching. Both the circular area and map markers will be updated when users alter either the centre or radius of their search.
+
+As mentioned, the radius search will also be used in conjunction with crime type, date and time search criteria to further refine geographical searches.
+
+Validation
+
+Appropriate checks will be made to ensure that users’ searches are dealt with correctly. Latitudes must be in the range -90 to +90 degrees and longitudes in the range -180 to +180 degrees.
+
+Search radii must be numerical and positive. Date periods must also be valid and times entered must conform to accepted formats.
+
+If inappropriate information is entered by users, relevant messages will be shown to help them recognise and amend their entry.
+
+Distinctions will also be made between failed searches and searches which return no matching records. Where no records meet users’ search criteria, an appropriate message will be shown and previously displayed map markers will be cleared.
+
+If a search fails due to problems with either the system or network then users will be informed – rather than seeing old information presented as up-to-date.
+
+As noted above, absence of matching records does not indicate that there is no crime for a particular geographical area. Rather, results will depend on the extent to which data is both complete and accurate and covers relevant areas.
+
+System development and testing
+
+System development will occur in stages to minimise complexity. Initially, map markers will be tested and connections made between SQLite, Flask and Leaflet.
+
+Subsequently, separate search criteria will be added and tested. Multiple search criteria will then be combined and tested.
+
+Following this, custom radius searches will be implemented and tested using records with known geographical details. Records inside, outside and on the edge of a specified search area will be confirmed as being correctly treated.
+
+Finally, system, usability, performance and validation aspects will be addressed.
+
+Goal 3 will be tested using the following checks:
+
+Test Case Expected outcome
+
+Interactive map Suitable markers shown
+
+Map marker clicked Relevant crime information shown
+
+Multiple records with same location Records grouped into one marker
+
+Crime type specified Only relevant crime types shown
+
+Date(s) and/or time(s) specified Records correspond to specified period
+
+Multiple search criteria used Records conform to all specified criteria
+
+Radius specified Suitable records within area shown
+
+Record on edge of search area Record shown
+
+Invalid search information Appropriate error message shown
+
+No matching records for search Appropriate ‘no records’ message shown
+
+Integration and further work
+
+As mentioned, the interactive map will complement the analysis facilities developed for Goal 2 so that both show the same set of crime records in response to users’ searches.
+
+As noted, there may be fewer map markers than crime records – since more than one record can refer to the same geographical location. This should be recognised when integrating the system components.
+
+The existing prototype uses Flask and Leaflet to provide a first version of the system. It was reported that 19 test records were shown using 13 map locations and that 51 tests were successful.
+
+Further work includes adding further search options, confirming how the custom radius search works, enhancing validation checks and ensuring that both the interactive map and analysis facilities show consistent information.
+
+Overall, successfully completing Goal 3 will provide users with an effective interactive facility to explore crime information for specific geographical areas and assist in supporting the facilities provided for Goals 1 and 2.
+Advanced Filtering and User Interaction
+
+An interactive map will allow users to further tailor the information relating to crime which they view. Rather than showing all crime information, users will be able to define which information is shown – making it simpler to analyse crime in specified areas.
+
+Customising information
+
+Users will be able to specify which types of crime (and times) they wish to view. For example, a user wishing to investigate car theft can define this type of crime and avoid having to scan through other crime information to find relevant information. Unwanted information will therefore not be shown.
+
+Multiple criteria
+
+Users may wish to define both a type of crime and a geographical area and time period to investigate. Using these criteria, suitable crime information will be shown.
+
+Updating and resetting
+
+When users define criteria to refine information, the map will update – without users having to re-open or re-load the map. Users can also reset their criteria and re-display the initial map information.
+
+Consistency
+
+Only crime information matching user-defined criteria will be shown. Crime information which does not meet the defined criteria will not be shown.
+
+No matching information
+
+Where there is no information matching user-defined criteria, suitable information will be shown to inform users that no relevant information was found. Users will then recognise that either no crimes took place in the area of interest or that there is a problem with the service.
+
+Performance
+
+Areas with greater populations may have far more crime information than less populated areas.
+
+As noted above, showing many crime locations may affect service performance and complicate users’ ability to recognise separate crime locations.
+
+To avoid showing irrelevant information, the service will use users’ defined areas and criteria to show relevant information. Further, the service may group together a number of crime locations, particularly where they are close together. As users zoom in on such areas separate locations will then be shown.
+
+This will allow users to analyse both broad-scale and specific crime information. For example, users wishing to analyse crime across an area can do so, whilst those wanting to investigate specific crime locations can zoom in to look at particular areas.
+
+As users pan, refine information and click on map locations, the service will continue to operate effectively and will not ‘freeze’.
+
+Services will be tested using both small and large data sets. Small sets will be used to confirm that the service operates as required and larger sets will assist to recognise any performance issues.
+
+Such testing will assist the project team to recognise if further work is required to enhance the service prior to its final implementation.
+
+Managing errors
+
+As mentioned earlier, some crime information may be partially or wholly missing and/or contain unsuitable location information.
+
+Rather than disrupting users, the service will avoid placing crime information at an approximate location (for example where location information is unsuitable) as this could lead to users receiving inaccurate information.
+
+For crime information where location details are suitable but other information is missing, relevant information will still be shown. Users will be notified that particular information is not available.
+
+Different types of problems will also be recognised – for instance, where users enter unsuitable location information and where the service is unable to connect to a database.
+
+Suitable information will be provided to advise users of such issues. No specialist knowledge will be necessary to understand this information.
+
+If the service is unable to obtain crime information then users will be advised that this information is currently not available. Users should not assume that no crimes have taken place in an area simply because no information is shown on the map.
+
+Furthermore, the service will avoid presenting old information as if it relates to a newly chosen area. When users alter their search criteria, the map will show information relevant to their revised search.
+
+Importance
+
+Users may use this service to obtain useful information regarding crime in their localities. Providing users with inaccurate information may cause them to lose faith in the service.
+
+General usability
+
+The service will be designed to enable users of varying skill levels to use it without needing to understand how to reference locations, query databases or recognise different types of crime.
+
+Both map and search/filter functions will be clearly labelled and easily identifiable to facilitate user use. Crime information will also be clearly marked on the map.
+
+Where different coloured markers are used to indicate various types of crime, further indicators or icons may also be introduced so that users do not have to depend solely on colour recognition to recognise different crime types.
+
+Information relating to markers will also be clearly organised and labelled so that users can recognise both the type(s) of crime and time (and any other information) without having to sift through information.
+
+Furthermore, users using the service on hand-held devices will still be able to use and benefit from key aspects of the service.
+
+Testing with users who have not previously engaged with this service will assist to recognise any areas where users may have difficulty using the service. Appropriate changes can then be made to optimise both the location of information and user access to, and control of, the service.
+
+Testing interactive map
+
+As outlined above, testing will be undertaken to establish whether the interactive map meets the required specifications. Both typical and non-typical use cases will be analysed.
+
+Case 1 – More than one crime type
+
+A user searches for an area and selects one type of crime from a list of different types.
+
+Only crime information corresponding to the selected type will be shown. If users then remove their criteria, the originally searched-for information will re-appear.
+
+Case 2 – Multiple crimes at one location
+
+More than one crime record specifies the same location.
+
+All such records will be grouped together and shown as one marker. Users will then be able to access information relating to each of these crime records by clicking on the marker.
+
+This will confirm that information is not lost for crimes occurring at the same location.
+
+Case 3 – No matching information
+
+A user defines both a geographical area and criteria which do not correspond to any crime information.
+
+An appropriate message will be shown to indicate that no matching information was found. The service will continue to operate and users will be able to amend their search criteria.
+
+Case 4 – Partial information
+
+A crime record specifies suitable location information but does not specify a time.
+
+The service will show the available information and notify users that time information is not available. It will not create or estimate a time.
+
+Case 5 – Many crime records
+
+A user searches for an area with many crime records.
+
+Relevant information will be shown and the service will continue to operate effectively. Users will still be able to pan and zoom the map and click on markers.
+
+This case will assist to recognise if further enhancements are needed.
+
+Case 6 – Database unavailable
+
+Whilst trying to access crime information, the service cannot connect to a database (for example due to temporary service issues).
+
+Rather than advising users that no crimes took place, an appropriate message will be shown. Users will then be able to try re-performing a search when the service is working again.
+
+Case 7 – Different areas
+
+A user first searches for one area and then for another.
+
+The map will be updated to show crime information relevant to the second area. Previously found information will not be shown (unless it also meets the criteria for the second search).
+
+Case 8 – User testing
+
+A user (who has not previously used the service) will be asked to search for a geographical area and then to select a crime type and click on a marker.
+
+Users will be able to undertake these actions without needing specific guidance from the project team.
+
+Any problems that users experience will be recognised and taken into account to assist further optimisation of the service.
+
+Assessing goal 3
+
+Whether goal 3 is successfully achieved will be based upon the service’s ability to provide users with accurate and easy-to-use information regarding crime.
+
+Project staff will assess whether users can successfully perform a range of functions including searching for geographical areas, applying criteria and viewing both general and specific crime information.
+
+They will also assess how well the service operates when problems occur such as partial or absent information and/or users entering inappropriate information – and when there are service-related problems.
+
+Test outcomes will assist to recognise which service requirements have been met and which require further development.
+
+By fulfilling these requirements, users will be provided with an effective means of analysing crime information – without needing to analyse extensive information sets themselves.
 ### Implemented modules and verification
 
 For Goal 1, [the normalizer](../prototype/normalize.py) converts the bundled Costa Mesa layer 57 snapshot into standardized JSON. Its tests check missing and invalid values, leading-zero identifiers, and duplicate handling against the exchange format. [The schema](../prototype/schema.sql) and [loader](../prototype/load_db.py) store records and their quality flags in SQLite. Loader tests check stored counts and retrieved values, verify that a repeat load leaves the database unchanged, and detect conflicting records or changes to stored data.
