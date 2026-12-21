@@ -220,11 +220,11 @@ Figure 6 proposes that Flask validate the center, radius, and active filters bef
 
 ### Goal 1 requirements and planned activities
 
-Goal 1 establishes the data foundation used by the map and analysis components. Its purpose is to preserve the meaning of public records while converting differences in source structure into a consistent representation. A record must remain identifiable after normalization, storage, and retrieval. Missing or uncertain information must also remain visible so that later application features do not treat incomplete records as complete observations. This goal is tracked in [[epic:#3]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/3), with collection, standardization, and storage requirements defined in the [Goal 1 specification](../docs/specs/crime-data-foundation.md).
+Goal 1 establishes the data foundation used by the map and analysis components. Its purpose is to preserve the meaning of public records while converting differences in source structure into a consistent representation. A record must remain identifiable after normalization, storage, and retrieval. Missing or uncertain information must also remain visible so that later application features do not treat incomplete records as complete observations. Collection, standardization, and storage requirements are defined in the [Goal 1 specification](../docs/specs/crime-data-foundation.md).
 
 #### Source evaluation and collection
 
-Source evaluation begins with identifying the publisher, access method, available fields, coverage period, and known limitations. A source must provide enough information to support the intended application behavior, but public visibility alone does not establish that its records are suitable for every use. The team must also examine the meaning of the records, location precision, missing values, and any conditions affecting collection or redistribution. These decisions support the collection objective in [[story:#4]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/4).
+Source evaluation begins with identifying the publisher, access method, available fields, coverage period, and known limitations. A source must provide enough information to support the intended application behavior, but public visibility alone does not establish that its records are suitable for every use. The team must also examine the meaning of the records, location precision, missing values, and any conditions affecting collection or redistribution. These decisions support the collection objective.
 
 The current prototype uses an inspected response from Costa Mesa’s burglary-related layer 57. The saved sample contains 19 historical calls for service. These records represent reported calls rather than confirmed crime counts. A canceled call and a call requiring a report may have different meanings even when they appear within the same source layer. The application must preserve the available description and disposition rather than interpret every row as a confirmed burglary.
 
@@ -232,11 +232,11 @@ The [source evaluation document](../docs/crime-data-sources.md) records the insp
 
 The prototype follows a saved-snapshot approach. A source response can be inspected and processed repeatedly without requesting new provider data during every map interaction. This makes it possible to compare normalization and database results against the same input. It also separates preparation failures from application searches: an unavailable provider does not have to interrupt exploration of records already loaded locally.
 
-Source identification is tracked in [[task:#8]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/8), and verification of the required source fields is tracked in [[task:#9]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/9). Final source adoption, reuse terms, and refresh frequency remain unresolved. Additional cities, including Anaheim and Fullerton, are possible future sources. Their integration would require separate evaluation and field mappings; the existing Costa Mesa normalizer does not establish support for those sources.
+Source identification is tracked in [[task:#8]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/8), and verification of the required source fields is tracked in [[task:#9]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/9). Final source adoption, reuse terms, and refresh frequency remain unresolved. Anaheim and Fullerton have since been integrated through separate source-specific mappings. The combined snapshot and its limitations are described below. [[task:#97]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/97)
 
 #### Standardized record structure
 
-The standardization objective defines a shared representation between source collection and database storage. Without this representation, each downstream component would need to interpret provider-specific field names and missing-value conventions. The exchange format instead gives the importer, database loader, and later application features a common set of fields. This work supports [[story:#5]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/5).
+The standardization objective defines a shared representation between source collection and database storage. Without this representation, each downstream component would need to interpret provider-specific field names and missing-value conventions. The exchange format instead gives the importer, database loader, and later application features a common set of fields. This work supports the standardization objective.
 
 The [standardized data format](../docs/crime-data-format.md) defines a UTF-8 JSON array containing 17 fields per accepted record. These fields cover source identity, record classification, incident descriptions, location information, date and time, coordinates, disposition, and quality flags. Some fields may contain null values because the source does not provide verified information. Requiring the field to exist makes the structure predictable without requiring the normalizer to invent a value.
 
@@ -261,7 +261,7 @@ The format also distinguishes the event’s classification from its geographic p
 | Source location precision | Block-level | `location_precision` | `block` |
 | Validation results | Timezone unverified; location not exact | `quality_flags` | `timezone_unverified`, `location_not_exact` |
 
-This an example and shows selected fields rather than all 17 exchange fields. The conversion rules are defined in [Standardized Crime Data Format](../docs/crime-data-format.md). [[task:#10]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/10) [[task:#11]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/11)
+This is an example and shows selected fields rather than all 17 exchange fields. The conversion rules are defined in [Standardized Crime Data Format](../docs/crime-data-format.md). [[task:#10]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/10) [[task:#11]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/11)
 
 #### Normalization and incomplete records
 
@@ -289,7 +289,7 @@ The loader checks whether a record with the same source identity already exists.
 
 Parameterized SQL statements pass record values separately from SQL command text. This supports descriptions and location strings containing punctuation and avoids constructing SQL commands by concatenating source values. Database constraints provide an additional check when a record is inserted.
 
-Schema and loading work support [[story:#28]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/28) and are tracked in [[task:#32]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/32) and [[task:#35]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/35).
+Schema and loading work are tracked in [[task:#32]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/32) and [[task:#35]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/35).
 
 #### Retrieval and application boundaries
 
@@ -320,6 +320,103 @@ Maintainability depends on separating provider-specific mappings from the shared
 Several decisions remain open: the final source set, minimum dataset size, reuse conditions, timezone verification, update frequency, handling of source corrections, and the interface connecting stored records to analysis. Multi-city comparisons would also require examining differences in reporting coverage and event classification before combining counts.
 
 The written Goal 1 specification is tracked in [[task:#79]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/79). This expanded explanation of the implemented data foundation, its requirements, and its remaining decisions is tracked in [[task:#95]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/95).
+
+#### Reading the combined snapshot
+
+Three sets of data were gathered for different reasons and cover different periods. Information from each source is summarised in Table 3 together with the number of records from that source which may be used for each type of analysis. As mentioned above, information can be added to the central store even if it cannot be categorised. Information is added to the geographical display only when both usable coordinates are available and will be analysed on an hourly basis only when a suitable time of day is also available.
+
+*Table 3 — Usable records per source in the current snapshot.*
+
+| Source | Records | With usable coordinates | With usable time of day |
+|---|---:|---:|---:|
+| Costa Mesa | 19 | 19 | 19 |
+| Fullerton | 96 | 88 | 96 |
+| Anaheim | 255 | 246 | 0 |
+| All sources | 370 | 353 | 115 |
+
+There are three numeric columns within the table which provide information to help answer three types of query: how many records there are for a particular source; how many have usable coordinates and can be checked against a defined search area; and how many contain suitable times for an hourly analysis. Of the 370 records held, only 115 contain suitable information regarding times of day, approximately 31%. Of the 353 records with usable coordinates, 107 contain suitable time information: 19 from Costa Mesa and 88 from Fullerton. These counts describe different requirements and should not be treated as interchangeable.
+
+An hourly summary therefore covers less than one third of the stored records. Further, an hourly summary for any area of interest only includes information which has both suitable location and time information. Information should be structured so that subsequent processes identify these restrictions, rather than replacing non-existent hours with some default value. Treating a missing time as midnight would create a peak at hour zero that the sources did not report. [[task:#18]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/18)
+
+Different periods are covered by the three samples. The Fullerton and Anaheim samples cover November 23–24 and September 18–25 respectively, both in 2026. The Costa Mesa sample includes past burglary-related calls from 2025. As mentioned above, when comparing these three sets of data, people will be comparing different time frames and types of records. To assist with this, information about the source, record type and date is included in the standardised data set. The foundation does not make the samples directly comparable; it supplies the fields that let a later analysis decide whether a comparison is justified. [[task:#97]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/97)
+
+#### Tracing a record through the pipeline
+
+Below is an example to illustrate how a record is modified at each stage. This is an illustrative example rather than a description of a particular real record.
+
+During gathering, a record is stored as a row within a snapshot and contains information including a case identifier (`case_id`), offence type (`category`), details (`description`), place (`block`) and date (`record_date`). The `area` field indicates which organisation reported the record. The Anaheim normaliser only processes records where `source_id` is equal to `anaheim-incidents` and `area` is `Anaheim Police`.
+
+During normalisation, the source name is set to `anaheimcrime_anaheim_incidents` and `case_id` is copied to a new field called `source_record_id` as text. There is also a `source_record_id` field in the raw exported data, but this is not used to identify cases. The offence type is mapped to a recognised category and the original offence type is retained in `source_code`. The `record_kind` is set to `crime_incident`, the date is checked to ensure it conforms to year-month-day format, and time and geographical information remain null when they are missing.
+
+For this illustrative record, if the location includes `BLOCK`, the normalised record will also have `location_precision` set to `block` and a `location_not_exact` flag. Further, `missing_coordinates`, `missing_time` and `timezone_unverified` flags will be set when applicable. These indicate that coordinates and a time of day are absent and that the timezone has not been validated. The block precision indicates that the reported location identifies a street block rather than an exact incident position. [[task:#97]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/97)
+
+Coordinate enrichment is a separate stage after normalisation. A combined construction process utilises previously stored geocoding information matched to the city context and original location to determine whether to assign coordinates to a record. If so, the record is assigned both latitude and longitude and a location precision, which may be either `block` or `approximate`. Records do not automatically have exact location precision just because they contain coordinates. The `missing_coordinates` flag is cleared and `location_not_exact` remains. Separate from the incident fields, the geocoding provider, method and related information are stored. For records for which no suitable geocoding information was found, coordinates remain null. [[task:#97]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/97)
+
+At the storage stage, the loader searches for a row with matching source and source record identifier. Where there is no match, it adds a new entry together with a row per quality indicator. Should the normalised and enriched information be reloaded, an exact match is identified and this record is recognised as unaltered. However, where a further load contains the same identifier but a different offence type or other altered information, the previously stored record is retained and the incoming record is reported as held for further examination.
+
+At the retrieval stage, a search using both source and source record identifier provides the stored information and sorted quality indicators. These can then be compared with the information provided to the loader to confirm that all information, including null values, has successfully passed through the system. As mentioned above, geocoding provenance is also stored, but it is separate from the 17 fields used to represent records and is not included in the standard incident retrieval result. [[task:#35]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/35) [[task:#36]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/36)
+
+Two aspects of the information are preserved. Source details are retained alongside the recognised category, allowing a user to see what information was provided by each source. Where information is absent, this is indicated by nulls, while location precision and separate geocoding provenance describe how coordinates were obtained. A later component can then assess whether information should be used for specific purposes.
+
+#### Design alternatives for the data foundation
+
+Several choices in Goal 1 were not forced, and the alternatives clarify why the current design was chosen. Key architectural decisions relating to the data store, server, mapping and client components are described in more detail within the Design Decisions section.
+
+*Exchange format.* For the standalone command-line workflow, the normaliser and loader exchange information using a standardised JSON list. Data can also be transferred directly between functions, as it is in the combined builder, without creating an intermediate file. However, that approach does not produce a middle file to examine between data normalisation and loading. CSV files are easily viewed within spreadsheets but require some method to recognise where a null value occurs and differentiate it from a blank string. JSON explicitly represents nulls and can also represent the list of quality flags used within this project. The data transfer specification details the information which both the data normaliser and loader use. [[task:#10]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/10) [[task:#11]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/11)
+
+*Flags as rows or as a column.* As mentioned above, quality flags could be held in another column of the incidents table, allowing both incident information and relevant flags to be contained in a single row. However, multiple flags may apply to one incident and queries involving flags would need further processing to identify relevant data. An alternative is to maintain a second, related data table containing one row for each flag. This allows incidents associated with a specific flag to be queried directly. Furthermore, the database can ensure that no more than one instance of any given flag is associated with each incident. As noted earlier, an extra query or join is needed to obtain full incident details. [[task:#32]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/32)
+
+*Duplicate handling.* One alternative would be to overwrite existing data when newly loaded information differs, allowing a later version to replace the previously stored record. However, our approach retains the initially accepted record and reports the conflicting incoming record as held for further evaluation. It does not store both versions in the incidents table. This avoids allowing unchecked changes to information that has already been accepted. To automatically overwrite data, rules regarding how to update source data and maintain a version history would be required, which remain to be decided. [[task:#35]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/35)
+
+*One mapping per source.* Whilst a single mapping could be used for all sources to minimise code duplication, the three sources have further differences. As mentioned above, both Costa Mesa and Fullerton provide service calls and the Anaheim source provides incident information. Sources also differ in terms of the types of information they provide, including date and time formats and geographical information. Individual mappings emphasise these differences. Helper functions already support validation within the normalisation code; however, further sharing of validation across sources may also prove useful. [[task:#11]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/11) [[task:#97]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/97)
+
+*Saved snapshots or live requests.* As discussed in the proposed approaches, one benefit of saving snapshots is that imports can be repeated using previously saved data. The Anaheim and Fullerton snapshot metadata also retain original file names and hash values, which can help identify where differences originated. However, the 17-field standard does not include a field to hold original file names. [[task:#97]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/97)
+
+#### Risks and mitigations
+
+Two key areas where issues may arise relate to record types and locations. Firstly, users may assume that a service request relates to a confirmed crime. To avoid this, we store both the record type and original source information and describe which record types are included within each data set. Secondly, users may assume that approximate geographical information identifies specific crime addresses. Data entries include a `location_precision` field, and a map marker represents the assigned location at that level of precision rather than necessarily showing where an incident took place. [[task:#95]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/95) [[task:#97]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/97)
+
+A third risk is that the Anaheim records, obtained through an independent site, differ from the city's own records. To avoid implying that our stored data is separately validated city data, we provide information about where the data comes from. Comparing our archived data with relevant city data remains an additional check to undertake. [[task:#97]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/97)
+
+A fourth risk concerns source reuse conditions and attribution. No specific reuse licence has been confirmed for the additional sources. Before further redistribution or expanded use, we will check these reuse terms. As mentioned earlier, executing the prototype does not establish permission to gather, store and redistribute data from external sources. [[task:#97]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/97)
+
+A fifth risk is that a source changes its format. Saved snapshots preserve the input used for the current implementation, and fixture tests check that the existing mappings continue to process that input correctly. However, these tests do not detect format changes on external sites. To recognise and confirm suitable data for inclusion, a later process would need to analyse and confirm the format of newly gathered data. [[task:#97]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/97)
+
+A final risk is schema growth. Introducing new information into the common data format may influence a number of areas, including data normalisers, importers and query facilities. To address this, we will amend both the data format definition and relevant system elements and then recheck existing and example data, including data incorporating the new information, to confirm continued correct functioning. This is a process to be undertaken as work progresses; we do not suggest that a system for automatically updating data schemas is in place. [[task:#10]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/10) [[task:#32]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/32)
+
+#### Ethical and legal considerations
+
+Crime-related data concerns actual events and places. Both Costa Mesa and Fullerton data were obtained from local city websites. For Anaheim, data was obtained from another website which references a city website as its source. This latter data has not been cross-checked with the relevant city website. [[task:#97]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/97)
+
+No dedicated fields are provided within the standardised data to store personal names. However, descriptions and reported locations may still include identifying information and should be checked. As mentioned, the project retains original location information and identifies assigned coordinates according to their precision. A block-level location should not be interpreted as identifying someone's home or an exact incident position. [[task:#97]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/97)
+
+The project avoids exaggerating information. Published records reflect information that was received, documented and made available; they should not be assumed to include every event. Different organisations also document and categorise events in different ways. Thus, a greater number of records from one city does not indicate that this city is less safe. Information is provided to show what the samples include and which incident periods they cover. Risk to individuals and relative levels of crime between cities are not determined from these samples. [[task:#97]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/97)
+
+Lastly, members of the group check information sources. Simply using a source to develop a class example does not establish whether information from that source can be reused. Appropriate procedures relating to reuse and acknowledgement of sources need to be confirmed before further use or redistribution. [[task:#97]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/97)
+
+#### Adding a new source
+
+When adding new cities, a new source should be analysed to determine its provider, how to access it, which areas it covers and any relevant conditions. A snapshot of inputs should then be taken and example test data, including blank, unusual and repeated entries, produced.
+
+A source-to-standard mapping is then established. For each piece of information, the team decides whether the source provides useful information directly, information needing transformation or no information. Additionally, the type of record and level of geographical detail are identified. A call for service should not be recognised as a confirmed offence without evidence to support this.
+
+Before importing information from a source into a database, the mapping should be validated using test data. When geographical information needs to be obtained, further validation of how, at what level of detail and from where this information is obtained should be undertaken. The team should then import the test data into a new database and compare both the number of items and the information held with the expected normalised records. Reimporting the same data should confirm that the stored records remain unaffected.
+
+Finally, the team should amend both the source documentation and the proposal to highlight any constraints relating to the newly added source. As mentioned above, the existing normalisers, loader, combined builder and tests provide examples of how to perform these tasks for the three existing data sources. However, adding further data sources will still require specific work; supporting the three existing sources does not automatically result in further sources being supported. [[task:#97]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/97)
+
+#### Acceptance summary for Goal 1
+
+Table 4 collects the Goal 1 objectives, supporting evidence and current limitations. The checks distinguish implementation for the saved samples from unresolved source-adoption and coverage questions.
+
+*Table 4 — Goal 1 objectives, evidence, and status.*
+
+| Objective | Evidence | Status |
+|---|---|---|
+| 1.1 Collect public records with type, location, date, and time | Three saved samples containing 19 Costa Mesa records, 96 Fullerton records, and 255 Anaheim records; source evaluation and import documentation | Samples collected for three sources. Anaheim supplies no time of day, and some categories remain unclassified. Source adoption, reuse terms, and refresh frequency remain open. |
+| 1.2 Organize records into a consistent format | Documented 17-field representation; Costa Mesa normaliser; Anaheim and Fullerton mapping functions; source-specific tests | Implemented for the three saved samples. The nine city-normalisation tests passed in an assistant-run check. All three samples retain null timezones because source timezones remain unverified. |
+| 1.3 Store records and verify counts and retrieved values | SQLite schema, loader, retrieval verification, combined builder, and repeat-load checks | An assistant-run fresh build stored 370 records, including 353 with coordinates. Reloading the enriched stored records reported 0 inserted, 370 unchanged, and 0 held; retrieval verification reported no differences. |
+
+The combined check extends the earlier Costa Mesa-only verification. It confirms that the saved three-city inputs can be normalised, enriched from saved results, stored and retrieved consistently in the checked version of the prototype. It does not establish that the samples are complete, that source timezones are verified or that approximate coordinates identify exact incident positions. [[task:#35]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/35) [[task:#36]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/36) [[task:#97]](https://github.com/miketruong91/CPSC490-G08-Crime-Busters/issues/97)
 
 ### Goal 2 requirements and planned activities
 
